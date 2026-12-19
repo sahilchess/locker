@@ -1,15 +1,15 @@
 {
   "private": true,
-  "version": "1.78.0",
+  "version": "0.0.1-beta",
   "license": "MIT",
-  "author": "Rob Moran <github@thegecko.org>",
-  "homepage": "https://github.com/eclipse-theia/theia-ide#readme",
+  "author": "Locker contributors",
+  "homepage": "https://github.com/sahilchess/locker#readme",
   "bugs": {
-    "url": "https://github.com/eclipse-theia/theia/issues"
+    "url": "https://github.com/sahilchess/locker/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/eclipse-theia/theia-ide.git"
+    "url": "git+https://github.com/sahilchess/locker.git"
   },
   "engines": {
     "yarn": ">=1.7.0 <2",
@@ -39,32 +39,19 @@
     "clean": "lerna run clean && rimraf node_modules",
     "build": "yarn build:extensions && yarn build:applications",
     "build:dev": "yarn build:extensions && yarn build:applications:dev",
-    "build:applications": "lerna run --scope=\"theia-ide*app\" --ignore=\"theia-ide-next*\" build:prod --concurrency 1",
-    "build:applications:dev": "lerna run --scope=\"theia-ide*app\" --ignore=\"theia-ide-next*\" build --concurrency 1",
-    "build:applications:next": "lerna run --scope=\"theia-ide-next*\" build:prod --concurrency 1",
-    "build:applications:next:dev": "lerna run --scope=\"theia-ide-next*\" build --concurrency 1",
-    "build:extensions": "lerna run --scope=\"theia-ide*ext\" build",
-    "build:local-theia": "node scripts/build-with-local-theia.js",
+    "build:applications": "lerna run --scope=\"locker-*-app\" build:prod --concurrency 1",
+    "build:applications:dev": "lerna run --scope=\"locker-*-app\" build --concurrency 1",
+    "build:extensions": "lerna run --scope=\"locker-*-ext\" build",
     "download:plugins": "theia download:plugins --rate-limit=15 --parallel=false && yarn permissions:writeable",
-    "package:applications": "lerna run --scope=\"theia-ide*app\" --ignore=\"theia-ide-next*\" package --concurrency 1",
-    "package:applications:preview": "lerna run --scope=\"theia-ide*app\" --ignore=\"theia-ide-next*\" package:preview --concurrency 1",
-    "package:applications:prod": "lerna run --scope=\"theia-ide*app\" --ignore=\"theia-ide-next*\" package:prod --concurrency 1",
-    "package:applications:next": "lerna run --scope=\"theia-ide-next*\" package --concurrency 1",
+    "package:applications": "lerna run --scope=\"locker-*-app\" package --concurrency 1",
+    "package:applications:preview": "lerna run --scope=\"locker-*-app\" package:preview --concurrency 1",
     "permissions:writeable": "ts-node scripts/make-files-writeable.ts plugins",
     "watch": "lerna run --parallel watch",
     "test": "lerna run test",
     "electron": "yarn --cwd applications/electron",
-    "electron-next": "yarn --cwd applications/electron-next",
-    "browser": "yarn --cwd applications/browser",
     "update:theia": "ts-node scripts/update-theia-version.ts",
-    "update:theia:children": "lerna run update:theia -- ",
-    "update:next": "ts-node scripts/update-theia-version.ts next && lerna run update:next",
-    "release:prepare": "ts-node scripts/prepare-release.ts",
     "lint": "eslint scripts configs eslint.config.mjs && lerna run lint",
     "lint:fix": "eslint scripts configs eslint.config.mjs --fix && lerna run lint:fix",
-    "license:check:fetch-jar": "node scripts/fetch-dash-licenses-jar.js",
-    "license:check": "yarn license:check:fetch-jar && npx dash-licenses-wrapper  --configFile=./configs/license-check-config.json",
-    "license:check:review": "yarn license:check:fetch-jar && npx dash-licenses-wrapper  --configFile=./configs/license-check-config.json --review",
     "postinstall": "theia-patch"
   },
   "theiaPluginsDir": "plugins",

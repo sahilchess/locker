@@ -31,8 +31,7 @@ export default [
                 tsconfigRootDir: import.meta.dirname,
                 project: [
                     './configs/tsconfig.eslint.json',
-                    './theia-extensions/*/tsconfig.json',
-                    './applications/electron/tsconfig.eslint.json'
+                    './theia-extensions/*/tsconfig.json'
                 ]
             }
         }
