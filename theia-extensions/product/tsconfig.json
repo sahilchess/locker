@@ -3,9 +3,16 @@
     "compilerOptions": {
         "rootDir": "src",
         "outDir": "lib",
-        "baseUrl": "."
+        "baseUrl": ".",
+        "target": "ES2022",
+        "lib": ["ES2023", "dom"]
     },
     "include": [
-        "src",
+        "src"
+    ],
+    "references": [
+        {
+            "path": "../locker-core"
+        }
     ]
 }

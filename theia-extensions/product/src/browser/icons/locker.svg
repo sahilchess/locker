@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Locker app icon. Original artwork; scripts/make-icon.py draws the same shapes for the PNG sizes. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2440"/>
+      <stop offset="1" stop-color="#0c1122"/>
+    </linearGradient>
+    <linearGradient id="door" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5ef0c2"/>
+      <stop offset="1" stop-color="#2fc49a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#tile)"/>
+  <rect x="148" y="84" width="216" height="344" rx="26" fill="url(#door)"/>
+  <g fill="#0c1122">
+    <rect x="184" y="128" width="144" height="14" rx="7"/>
+    <rect x="184" y="158" width="144" height="14" rx="7"/>
+    <rect x="184" y="188" width="144" height="14" rx="7"/>
+    <rect x="306" y="262" width="20" height="64" rx="10"/>
+    <path d="M214 296 L223.6 326.4 L254 336 L223.6 345.6 L214 376 L204.4 345.6 L174 336 L204.4 326.4 Z"/>
+  </g>
+</svg>
