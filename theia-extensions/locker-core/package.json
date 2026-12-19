@@ -1,0 +1,57 @@
+{
+  "private": true,
+  "name": "locker-core-ext",
+  "version": "0.0.1-beta",
+  "description": "Locker core: the agent-first layout, the sidebar, and AI provider keys",
+  "type": "module",
+  "dependencies": {
+    "@theia/ai-anthropic": "1.78.0",
+    "@theia/ai-chat": "1.78.0",
+    "@theia/ai-chat-ui": "1.78.0",
+    "@theia/ai-core": "1.78.0",
+    "@theia/ai-google": "1.78.0",
+    "@theia/ai-ide": "1.78.0",
+    "@theia/ai-openai": "1.78.0",
+    "@theia/core": "1.78.0",
+    "@theia/navigator": "1.78.0",
+    "@theia/scm": "1.78.0",
+    "@theia/workspace": "1.78.0"
+  },
+  "devDependencies": {
+    "rimraf": "^2.7.1",
+    "typescript": "~5.9.3"
+  },
+  "theiaExtensions": [
+    {
+      "frontend": "lib/browser/locker-core-frontend-module",
+      "backend": "lib/node/locker-core-backend-module"
+    }
+  ],
+  "keywords": [
+    "theia-extension"
+  ],
+  "license": "MIT",
+  "files": [
+    "lib",
+    "src"
+  ],
+  "scripts": {
+    "clean": "rimraf lib *.tsbuildinfo",
+    "build": "tsc -b",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "test": "tsc -b && node --test lib/common/*.spec.js lib/node/*.spec.js"
+  },
+  "peerDependencies": {
+    "react": "^19.2.8"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./lib/common": "./lib/common/index.js",
+    "./lib/browser": "./lib/browser/index.js",
+    "./lib/*.json": "./lib/*.json",
+    "./lib/*.js": "./lib/*.js",
+    "./lib/*": "./lib/*.js",
+    "./*": "./*"
+  }
+}
