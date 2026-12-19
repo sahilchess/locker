@@ -1,161 +1,74 @@
-<br/>
-<div id="theia-logo" align="center">
-    <br />
-    <img src="https://raw.githubusercontent.com/eclipse-theia/theia-ide/master/theia-extensions/product/src/browser/icons/TheiaIDE.png" alt="Theia Logo" width="300"/>
-    <h3>Eclipse Theia IDE</h3>
-</div>
+# Locker
 
-<div id="badges" align="center">
+An agent-first AI IDE. Open a folder, chat with an AI that reads and edits your code, and switch
+**biomes** (FRC, Godot, General) that give the AI the right tools for what you are building.
+You bring your own API key.
 
-The Eclipse Theia IDE is built with this project.\
-Eclipse Theia IDE also serves as a template for building desktop-based products based on the Eclipse Theia platform.
+> **Status: pre-release.** `v0.0.1-beta` is being built. Expect rough edges and missing pieces.
+> Linux only for now.
 
-</div>
+## What works today
 
-[![Installers](https://img.shields.io/badge/download-installers-blue.svg?style=flat-curved)](https://theia-ide.org/#theiaidedownload)
-[![Build](https://github.com/eclipse-theia/theia-ide/actions/workflows/build.yml/badge.svg?event=schedule)](https://github.com/eclipse-theia/theia-ide/actions/workflows/build.yml?query=event%3Aschedule)
-[![Next Build](https://github.com/eclipse-theia/theia-ide/actions/workflows/build-next-release.yml/badge.svg?branch=master)](https://github.com/eclipse-theia/theia-ide/actions/workflows/build-next-release.yml)
+- **Agent-first layout.** Chats on the left, the conversation in the middle, your project's files on the right.
+- **Providers & keys.** Anthropic (Claude), OpenRouter, OpenAI and Google Gemini, each with a Test button.
+  Keys are stored in your system keychain, never in a settings file.
+- **Chat with streaming answers**, a model picker, and a default-model setting. The coding agent can read
+  your project and asks before it runs a tool.
+- **Everything a regular IDE has**: editor, terminal, search, git and extensions from [Open VSX](https://open-vsx.org),
+  because Locker is built on [Eclipse Theia](https://theia-ide.org).
 
-[Main Theia Repository](https://github.com/eclipse-theia/theia)
+Still to come before the beta: the biome picker with the FRC and Godot tools, themes with a custom theme
+editor, a Changes view for the agent's edits, and a packaged AppImage.
 
-[Visit the Theia website](http://www.theia-ide.org) for more documentation: [Using the Theia IDE](https://theia-ide.org/docs/user_getting_started/), [Packaging Theia as a Desktop Product](https://theia-ide.org/docs/blueprint_documentation/).
+## Bring your own key
+
+Locker has no account and no servers of its own.
+
+- Your messages and code go from your computer straight to the AI provider you picked, and nowhere else.
+- Locker collects no telemetry and no analytics. Extensions you install yourself may have their own settings.
+- You pay your provider directly for what you use. Any cost Locker shows is an estimate.
+
+Where to get a key: [Anthropic](https://platform.claude.com/settings/keys),
+[OpenRouter](https://openrouter.ai/settings/keys) (one key for many models, including some free ones),
+[OpenAI](https://platform.openai.com/api-keys), [Google Gemini](https://aistudio.google.com/apikey).
+Local models through Ollama can be set up under **AI settings**.
+
+## Build from source
+
+You need Linux, Node.js 24 or newer, yarn 1.x, Python 3 and a C/C++ compiler, plus a few headers:
+
+```sh
+sudo apt install libx11-dev libxkbfile-dev libsecret-1-dev
+```
+
+Then, in a clone of this repository:
+
+```sh
+yarn install
+yarn build:dev          # compiles the extensions and the app, takes a few minutes the first time
+yarn download:plugins   # fetches the bundled editor extensions (about 470 MB)
+yarn electron start
+```
+
+Without sudo, `scripts/dev-env.sh` explains how to point the compiler at locally unpacked headers.
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `applications/electron` | The desktop app: which extensions it bundles, its defaults, packaging |
+| `theia-extensions/locker-core` | The layout, the sidebar, and AI provider keys |
+| `theia-extensions/product` | Name, icons, start screen and About box |
+| `test/mocks` | A stand-in OpenRouter server for testing without a key |
+| `docs/notes.md` | A running log of what was checked while building |
+
+## Not affiliated
+
+Locker is an independent project. It is not affiliated with or endorsed by Anthropic, OpenAI, Google,
+OpenRouter, FIRST, WPILib, the Godot Foundation or the Eclipse Foundation. Their names appear only to say
+what Locker works with.
 
 ## License
 
-- [MIT](LICENSE)
-
-## Trademark
-
-"Theia" is a trademark of the Eclipse Foundation
-<https://www.eclipse.org/theia>
-
-## What is this?
-
-The Eclipse Theia IDE is a modern and open IDE for cloud and desktop. The Theia IDE is based on the [Theia platform](https://theia-ide.org).
-The Theia IDE is available as a [downloadable desktop application](https://theia-ide.org/#theiaidedownload). You can also try the latest version of the Theia IDE online. The online test version is limited to 30 minutes per session and hosted via Theia.cloud. Finally, we provide an [experimental Docker image](#docker) for hosting the Theia IDE online.
-
-The Eclipse Theia IDE also serves as a **template** for building desktop-based products based on the Eclipse Theia platform, as well as to showcase Eclipse Theia capabilities. It is made up of a subset of existing Eclipse Theia features and extensions. [Documentation is available](https://theia-ide.org/docs/composing_applications/) to help you customize and build your own Eclipse Theia-based product.
-
-## Theia IDE vs Theia Blueprint
-
-The Theia IDE has been rebranded from its original name “Theia Blueprint”. You can therefore assume the terms “Theia IDE” and “Theia Blueprint” to be synonymous.
-
-## Development
-
-### Requirements
-
-Please check Theia's [prerequisites](https://github.com/eclipse-theia/theia/blob/master/doc/Developing.md#prerequisites), and keep node versions aligned between Theia IDE and that of the referenced Theia version.
-
-### Documentation
-
-Documentation on how to package Theia as a Desktop Product may be found [here](https://theia-ide.org/docs/blueprint_documentation/).
-
-For adopters building their own products based on this template, see the [Adopter Guide](ADOPTER.md) for additional considerations.
-
-### Repository Structure
-
-- Root level configures mono-repo build with lerna
-- `applications` groups the different app targets
-  - `browser` contains a browser based version of Eclipse Theia IDE that may be packaged as a Docker image
-  - `electron` contains the electron app to package, packaging configuration, and E2E tests for the electron target.
-- `theia-extensions` groups the various custom theia extensions for the Eclipse Theia IDE
-  - `product` contains a Theia extension contributing the product branding (about dialogue and welcome page).
-  - `updater` contains a Theia extension contributing the update mechanism and corresponding UI elements (based on the electron updater).
-  - `launcher` contains a Theia extension contributing, for AppImage applications, the option to create a script that allows starting the Eclipse Theia IDE from the command line by calling the 'theia' command.
-- `patches` contains patches applied to upstream packages
-
-### Build
-
-For development and casual testing of the Eclipse Theia IDE, one can build it in "dev" mode. This permits building the IDE on systems with less resources, like a Raspberry Pi 4B with 4GB of RAM.
-
-NOTE: If manually building after updating dependencies or pulling to a newer commit, run `git clean -xfd` to help avoid runtime conflicts.
-
-```sh
-# Build "dev" version of the app. It's quicker, uses less resources,
-# but the front end app is not "minified"
-yarn && yarn build:dev && yarn download:plugins
-```
-
-Production applications:
-
-```sh
-# Build production version of the Eclipse Theia IDE app
-yarn && yarn build && yarn download:plugins
-```
-
-### Package the Applications
-
-Currently we only produce packages for the Electron application.
-
-_If you are trying to compile for ARM on an ARM machine, you may want to follow [these steps](https://github.com/eclipse-theia/theia-ide/issues/690#issuecomment-4157768849) beforehand._
-
-```sh
-yarn package:applications
-# or
-yarn electron package
-```
-
-The packaged application is located in `applications/electron/dist`.
-
-### Create a Preview Electron Application (without packaging it)
-
-```sh
-yarn electron package:preview
-```
-
-The packaged application is located in `applications/electron/dist`.
-
-### Running E2E Tests on Electron
-
-The E2E tests are basic UI tests of the actual application, run against the preview of the packaged application.
-
-```sh
-yarn electron package:preview
-yarn electron test
-```
-
-### Running Browser app
-
-The browser app may be started with
-
-```sh
-yarn browser start
-```
-
-Then connect to <http://localhost:3000/>.
-
-### Developing with Local Theia Framework
-
-To build and test the Theia IDE against a local development version of the Theia framework, see [docs/developing-with-local-theia.md](docs/developing-with-local-theia.md).
-
-### Troubleshooting
-
-- [_"Don't expect that you can build app for all platforms on one platform."_](https://www.electron.build/multi-platform-build)
-
-### Reporting Feature Requests and Bugs
-
-The features in the Eclipse Theia IDE are based on Theia and the included extensions/plugins. For bugs in Theia please consider opening an issue in the [Theia project on Github](https://github.com/eclipse-theia/theia/issues/new/choose).
-The Eclipse Theia IDE only packages existing functionality into a product and installers for the product. If you believe there is a mistake in packaging, something needs to be added to the packaging or the installers do not work properly, please [open an issue on Github](https://github.com/eclipse-theia/theia-ide/issues/new/choose) to let us know.
-
-### Linux (AppImage)
-
-The AppImage distribution of the Theia IDE requires FUSE (`libfuse2`) to be installed on the system. This is a general requirement of the AppImage format, not specific to Theia IDE. See the [AppImage documentation](https://docs.appimage.org/user-guide/troubleshooting/fuse.html) for details and installation instructions per distribution.
-
-### Docker
-
-The Docker image of the Theia IDE is currently in _experimental state_. It is built from the same sources and packages as the desktop version, but it is not part of the [preview test](https://github.com/eclipse-theia/theia-ide/blob/master/PUBLISHING.md#preview-testing-and-release-process-for-the-theia-ide).
-You can find a prebuilt Docker image of the IDE [here](https://github.com/eclipse-theia/theia-ide/pkgs/container/theia-ide%2Ftheia-ide).
-
-You can also create the Docker image for the Eclipse Theia IDE based on the browser app with the following build command:
-
-```sh
-docker build -t theia-ide -f browser.Dockerfile .
-```
-
-You may then run this with
-
-```sh
-docker run -p=3000:3000 --rm theia-ide
-```
-
-Then connect to <http://localhost:3000/>.
+[MIT](LICENSE). Locker is built on the [Theia IDE](https://github.com/eclipse-theia/theia-ide) template;
+see [NOTICE.md](NOTICE.md).

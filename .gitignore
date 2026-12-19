@@ -9,6 +9,6 @@
 **/tsconfig.tsbuildinfo
 *.log
 license-check-summary.txt*
-.theia-ide/chatSessions
+.locker/chatSessions
 .prompts
 **/test-screenshots
