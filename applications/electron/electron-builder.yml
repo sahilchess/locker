@@ -1,6 +1,6 @@
-appId: eclipse.theia
-productName: TheiaIDE
-copyright: Copyright © 2020-2026 Eclipse Foundation, Inc
+appId: io.github.sahilchess.locker
+productName: Locker
+copyright: Copyright © 2026 Locker contributors. Built on Eclipse Theia, © Eclipse Foundation, Inc. and others
 electronDist: ../../node_modules/electron/dist
 electronVersion: 45.4.1
 asar: true
@@ -20,66 +20,25 @@ files:
   - src-gen
   - lib
   - resources/icons/WindowIcon/512-512.png
-  - resources/TheiaIDESplash.svg
+  - resources/LockerSplash.svg
   - scripts
   - "!**node_modules/**"
 extraResources:
   - from: ../../plugins
     to: app/plugins
 
-win:
-  icon: resources/icons/WindowsLauncherIcons/TheiaIDE.ico
-  target:
-    - nsis
-  publish:
-    provider: generic
-    url: "https://download.eclipse.org/theia/ide/${version}/windows"
-    useMultipleRangeRequest: false
-mac:
-  icon: resources/icons/MacLauncherIcons/icon.icns
-  category: public.app-category.developer-tools
-  protocols:
-    - name: theia
-      schemes:
-        - theia
-  darkModeSupport: true
-  target:
-    - dmg
-    - zip
-  publish:
-    provider: generic
-    url: "https://download.eclipse.org/theia/ide/latest/macos"
+# The beta only ships for Linux. Windows and macOS targets come back after the beta
+# (see the upstream theia-ide template for their configuration).
 linux:
   icon: resources/icons/LinuxLauncherIcons
   category: Development
+  executableName: locker
   mimeTypes:
     - inode/directory
-  vendor: Eclipse Foundation, Inc
   target:
-    - deb
     - AppImage
-  publish:
-    provider: generic
-    url: "https://download.eclipse.org/theia/ide/latest/linux"
 
-nsis:
-  menuCategory: true
-  oneClick: false
-  perMachine: false
-  installerHeaderIcon: resources/icons/WindowsLauncherIcons/TheiaIDE.ico
-  installerIcon: resources/icons/WindowsLauncherIcons/TheiaIDE.ico
-  uninstallerIcon: resources/icons/WindowsLauncherIcons/TheiaIDE.ico
-  installerSidebar: resources/icons/InstallerSidebarImage/164-314Windows.bmp
-  uninstallerSidebar: resources/icons/InstallerSidebarImage/164-314Windows.bmp
-  allowToChangeInstallationDirectory: true
-  runAfterFinish: false
-  artifactName: ${productName}Setup.${ext}
-  license: LICENSE
-dmg:
-  artifactName: ${productName}.${ext}
-deb:
-  artifactName: ${productName}.${ext}
 appImage:
-  artifactName: ${productName}.${ext}
+  artifactName: ${productName}-${version}-${arch}.${ext}
 
 afterPack: ./scripts/after-pack.js

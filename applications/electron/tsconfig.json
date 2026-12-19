@@ -7,13 +7,10 @@
     },
     "references": [
       {
-        "path": "../../theia-extensions/launcher"
+        "path": "../../theia-extensions/locker-core"
       },
       {
         "path": "../../theia-extensions/product"
-      },
-      {
-        "path": "../../theia-extensions/updater"
       }
     ]
 }

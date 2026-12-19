@@ -1,3 +1,18 @@
+# Notices for Locker
+
+Locker is an AI IDE built on [Eclipse Theia](https://theia-ide.org). It started from the
+[Theia IDE](https://github.com/eclipse-theia/theia-ide) application template (version 1.78.0), which is
+MIT licensed, and adds its own extensions in `theia-extensions/locker-*`, the `biomes/` and `themes/` folders,
+and its own name and artwork.
+
+* Locker's own code and artwork: Copyright (c) 2026 Locker contributors, MIT License (see `LICENSE`).
+* Everything inherited from the template keeps its original copyright and license. The original notices follow.
+
+Locker is not affiliated with or endorsed by the Eclipse Foundation, Anthropic, OpenAI, Google, OpenRouter,
+FIRST, WPILib or the Godot Foundation. Their names are used only to say what Locker works with.
+
+---
+
 # Notices for Eclipse Theia
 
 This content is produced and maintained by the Eclipse Theia project.
