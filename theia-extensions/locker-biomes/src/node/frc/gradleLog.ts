@@ -64,7 +64,8 @@ function relativeTo(projectRoot: string | undefined, file: string): string {
         return file;
     }
     const relative = path.relative(projectRoot, file);
-    return relative && !relative.startsWith('..') && !path.isAbsolute(relative) ? relative : file;
+    // Forward slashes on every OS: the agent and the reader see the same path, and both kinds work on Windows.
+    return relative && !relative.startsWith('..') && !path.isAbsolute(relative) ? relative.split(path.sep).join('/') : file;
 }
 
 /** Pulls the useful facts out of raw `gradlew build` output (stdout and stderr, in any order). */

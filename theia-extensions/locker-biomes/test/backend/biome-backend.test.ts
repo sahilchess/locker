@@ -151,7 +151,7 @@ test('the FRC build button runs in the robot project with the JDK of the matchin
     assert.deepEqual(plan, {
         ok: true,
         cwd: fixtureDir('robot-2027'),
-        command: `JAVA_HOME=${jdk} ./gradlew build`,
+        command: `JAVA_HOME=${quoteArgument(jdk, 'linux')} ./gradlew build`,
         env: { JAVA_HOME: jdk, PATH: `${path.join(jdk, 'bin')}${path.delimiter}/usr/bin` },
         note: 'Using the JDK of WPILib 2027_alpha7.'
     });
