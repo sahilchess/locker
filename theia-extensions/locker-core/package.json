@@ -14,6 +14,8 @@
     "@theia/ai-openai": "1.78.0",
     "@theia/ai-terminal": "1.78.0",
     "@theia/core": "1.78.0",
+    "@theia/editor": "1.78.0",
+    "@theia/editor-preview": "1.78.0",
     "@theia/filesystem": "1.78.0",
     "@theia/navigator": "1.78.0",
     "@theia/scm": "1.78.0",

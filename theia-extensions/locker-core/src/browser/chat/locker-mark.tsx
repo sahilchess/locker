@@ -16,20 +16,18 @@ export interface LockerMarkProps {
 }
 
 /**
- * Locker's mark: a locker door with vents, a handle and a spark. The same shapes as the app icon
- * (`scripts/make-icon.py`), drawn with flat fills so it can sit on any background and follow the accent color.
+ * Locker's mark: a locker door with vents and a handle, the shapes of the app icon (`scripts/make-icon.py`)
+ * drawn as a single-color line glyph. It takes the color of the text around it, so it sits quietly in any theme.
  */
 export function LockerMark(props: LockerMarkProps): React.ReactElement {
     const size = props.size ?? 64;
     return <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width={size} height={size} className={props.className} role='img' aria-label='Locker'>
-        <rect width='512' height='512' rx='112' fill='#141b33' />
-        <rect x='148' y='84' width='216' height='344' rx='26' fill='var(--locker-accent, #3dd6ab)' />
-        <g fill='#141b33'>
-            <rect x='184' y='128' width='144' height='14' rx='7' />
-            <rect x='184' y='158' width='144' height='14' rx='7' />
-            <rect x='184' y='188' width='144' height='14' rx='7' />
-            <rect x='306' y='262' width='20' height='64' rx='10' />
-            <path d='M214 296 L223.6 326.4 L254 336 L223.6 345.6 L214 376 L204.4 345.6 L174 336 L204.4 326.4 Z' />
+        <rect x='148' y='84' width='216' height='344' rx='30' fill='none' stroke='currentColor' strokeWidth='26' />
+        <g fill='currentColor'>
+            <rect x='190' y='136' width='132' height='14' rx='7' />
+            <rect x='190' y='166' width='132' height='14' rx='7' />
+            <rect x='190' y='196' width='132' height='14' rx='7' />
+            <rect x='300' y='262' width='20' height='64' rx='10' />
         </g>
     </svg>;
 }

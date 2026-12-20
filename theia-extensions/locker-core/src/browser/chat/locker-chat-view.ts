@@ -28,9 +28,16 @@ const FAILED_REPLY_NOTICES = [
 @injectable()
 export class LockerChatViewWidget extends ChatViewWidget {
 
+    static readonly LOCKER_LABEL = 'Chat';
+
     protected override init(): void {
         super.init();
         this.messageService = this.withoutFailedReplyNotices(this.messageService);
+        // The chat is the middle of the window, not a document: it has a plain name and no close button.
+        this.title.label = LockerChatViewWidget.LOCKER_LABEL;
+        this.title.caption = LockerChatViewWidget.LOCKER_LABEL;
+        this.title.closable = false;
+        this.addClass('locker-chat-view');
     }
 
     protected withoutFailedReplyNotices(messages: MessageService): MessageService {

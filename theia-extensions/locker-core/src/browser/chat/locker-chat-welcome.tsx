@@ -77,7 +77,7 @@ export class LockerChatWelcomeMessageProvider extends IdeChatWelcomeMessageProvi
 
     protected override renderWelcomeScreen(): React.ReactNode {
         return <div className='theia-WelcomeMessage theia-WelcomeMessage-Compact locker-chat-welcome' key='locker-welcome'>
-            <LockerMark className='theia-WelcomeMessage-Logo' size={56} />
+            <LockerMark className='theia-WelcomeMessage-Logo locker-mark' size={40} />
             <div className='theia-WelcomeMessage-Content'>
                 <h2>What do you want to build?</h2>
                 <p>
@@ -113,7 +113,7 @@ export class LockerChatWelcomeMessageProvider extends IdeChatWelcomeMessageProvi
 
     protected override renderModelConfigurationScreen(): React.ReactNode {
         return <div className='theia-WelcomeMessage theia-WelcomeMessage-Main locker-chat-welcome' key='locker-connect'>
-            <LockerMark className='theia-WelcomeMessage-Logo' size={72} />
+            <LockerMark className='theia-WelcomeMessage-Logo locker-mark' size={40} />
             <div className='theia-WelcomeMessage-Content'>
                 <h2>Connect an AI provider</h2>
                 <p>
@@ -131,7 +131,7 @@ export class LockerChatWelcomeMessageProvider extends IdeChatWelcomeMessageProvi
 
     protected override renderTrustRestrictedMessage(): React.ReactNode {
         return <div className='theia-WelcomeMessage theia-WelcomeMessage-Main theia-WelcomeMessage-Disabled locker-chat-welcome' key='locker-untrusted'>
-            <LockerMark className='theia-WelcomeMessage-Logo' size={72} />
+            <LockerMark className='theia-WelcomeMessage-Logo locker-mark' size={40} />
             <div className='theia-WelcomeMessage-Content'>
                 <h2>AI is paused in this folder</h2>
                 <p>
@@ -148,7 +148,7 @@ export class LockerChatWelcomeMessageProvider extends IdeChatWelcomeMessageProvi
 
     protected override renderPreferenceDisabledMessage(): React.ReactNode {
         return <div className='theia-WelcomeMessage theia-WelcomeMessage-Main theia-WelcomeMessage-Disabled locker-chat-welcome' key='locker-ai-off'>
-            <LockerMark className='theia-WelcomeMessage-Logo' size={72} />
+            <LockerMark className='theia-WelcomeMessage-Logo locker-mark' size={40} />
             <div className='theia-WelcomeMessage-Content'>
                 <h2>AI features are turned off</h2>
                 <p>The chat and the agent are switched off in the settings.</p>

@@ -8,6 +8,7 @@
  ********************************************************************************/
 
 import '../../src/browser/style/index.css';
+import '../../src/browser/style/agent-layout.css';
 
 import { AnthropicFrontendApplicationContribution } from '@theia/ai-anthropic/lib/browser/anthropic-frontend-application-contribution';
 import { ToolConfirmationManager } from '@theia/ai-chat/lib/browser/chat-tool-preference-bindings';
@@ -25,8 +26,9 @@ import { ChatSessionsWelcomeMessageProvider } from '@theia/ai-ide/lib/browser/ch
 import { OpenAiFrontendApplicationContribution } from '@theia/ai-openai/lib/browser/openai-frontend-application-contribution';
 import { bindContributionProvider, CommandContribution, PreferenceContribution, PreferenceService } from '@theia/core';
 import {
-    bindViewContribution, FrontendApplicationContribution, RemoteConnectionProvider, ServiceConnectionProvider, WidgetFactory
+    bindViewContribution, FrontendApplicationContribution, RemoteConnectionProvider, ServiceConnectionProvider, SidePanelHandler, WidgetFactory
 } from '@theia/core/lib/browser';
+import { EditorPreviewManager } from '@theia/editor-preview/lib/browser/editor-preview-manager';
 import { PerspectiveContribution } from '@theia/core/lib/browser/perspective-service';
 import { ContainerModule, interfaces } from '@theia/core/shared/inversify';
 import { LOCKER_PROVIDER_SERVICE_PATH, LockerProviderService } from '../common/provider-protocol.js';
@@ -49,6 +51,8 @@ import { LockerCostStatusContribution } from './cost/locker-cost-status.js';
 import {
     LockerAiSettingsSidebarLink, LockerLayoutContribution, LockerPerspectiveContribution, LockerSettingsSidebarLink
 } from './layout/locker-layout.js';
+import { LockerEditorManager } from './layout/locker-editor-placement.js';
+import { LockerSidePanelHandler } from './layout/locker-side-panel.js';
 import { LockerSidebarLink } from './layout/locker-sidebar-link.js';
 import { LockerStartSection } from './layout/locker-start-section.js';
 import { LockerSidebarWidget } from './layout/locker-sidebar-widget.js';
@@ -182,4 +186,10 @@ export default new ContainerModule((bind, _unbind, isBound, rebind) => {
     bind(PerspectiveContribution).toService(LockerPerspectiveContribution);
     bind(LockerLayoutContribution).toSelf().inSingletonScope();
     bind(FrontendApplicationContribution).toService(LockerLayoutContribution);
+    // Side panels list their views in a row of tabs at the top instead of a strip of icons down the edge.
+    rebind(SidePanelHandler).to(LockerSidePanelHandler);
+    // Files open beside the chat instead of on top of it.
+    if (isBound(EditorPreviewManager)) {
+        rebind(EditorPreviewManager).to(LockerEditorManager).inSingletonScope();
+    }
 });

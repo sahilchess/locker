@@ -1,0 +1,278 @@
+/********************************************************************************
+ * Copyright (C) 2026 Locker contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the MIT License, which is available in the project root.
+ *
+ * SPDX-License-Identifier: MIT
+ ********************************************************************************/
+
+/* ===================================================================================================
+ * The agent layout's look: quiet chrome around the conversation.
+ *
+ * The workbench underneath is a code editor's, and these rules take away the parts that make it read as
+ * one: the strips of icons down both edges, upper-case panel titles, a heading over every chat message.
+ * Colors come from the theme; only shapes, spacing and emphasis are set here.
+ * ================================================================================================= */
+
+/* --- side panels: a row of tabs instead of a strip of icons ----------------------------------------- */
+
+.locker-panel-header.theia-sidepanel-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 38px;
+    padding: 0 6px 0 8px;
+    border-bottom: 1px solid var(--theia-sideBarSectionHeader-border, var(--theia-panel-border));
+    background: var(--theia-sideBar-background);
+}
+
+.locker-panel-header .theia-sidepanel-title {
+    display: none;
+}
+
+.locker-panel-switcher {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.locker-panel-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    height: 26px;
+    padding: 0 8px;
+    border: none;
+    border-radius: 5px;
+    background: none;
+    color: var(--theia-descriptionForeground);
+    font: inherit;
+    font-size: var(--theia-ui-font-size1);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.locker-panel-tab:hover {
+    color: var(--theia-foreground);
+    background: var(--theia-toolbar-hoverBackground);
+}
+
+.locker-panel-tab:focus-visible {
+    outline: 1px solid var(--theia-focusBorder);
+    outline-offset: -1px;
+}
+
+.locker-panel-tab-selected,
+.locker-panel-tab-selected:hover {
+    color: var(--theia-foreground);
+    background: var(--theia-toolbar-activeBackground, var(--theia-toolbar-hoverBackground));
+}
+
+.locker-panel-tab-icon {
+    font-size: 15px;
+}
+
+.locker-panel-tab-badge {
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    background: var(--theia-badge-background);
+    color: var(--theia-badge-foreground);
+    font-size: 10px;
+    line-height: 16px;
+    text-align: center;
+}
+
+/* The view's own buttons stay at the right end of the row. */
+.locker-panel-header .theia-TabBar-toolbar {
+    flex: 0 0 auto;
+}
+
+/* Section headings inside a panel ("ws", "Changes") in sentence case and the normal weight of a label. */
+.locker-side-panel .theia-view-container-part-title .label,
+.locker-side-panel .theia-header,
+.locker-side-panel .theia-view-container-part-title {
+    text-transform: none;
+}
+
+.locker-side-panel .theia-view-container-part-title .label {
+    font-weight: 600;
+}
+
+/* "Open Editors" repeats the tabs in the middle of the window. */
+#explorer-view-container--theia-open-editors-widget {
+    display: none;
+}
+
+/* --- the chats sidebar ------------------------------------------------------------------------------ */
+
+.locker-sidebar-new-chat.theia-button {
+    justify-content: flex-start;
+    padding: 6px 10px;
+    border: 1px solid var(--theia-panel-border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--theia-foreground);
+    font-weight: 500;
+}
+
+.locker-sidebar-new-chat.theia-button:hover {
+    background: var(--theia-toolbar-hoverBackground);
+}
+
+.locker-sidebar-links {
+    gap: 1px;
+}
+
+.locker-sidebar-link {
+    padding: 5px 8px;
+    border-radius: 5px;
+    color: var(--theia-descriptionForeground);
+}
+
+.locker-sidebar-link:hover {
+    color: var(--theia-foreground);
+}
+
+/* --- the chat --------------------------------------------------------------------------------------- */
+
+/*
+ * Messages read as one column: what the user wrote in a light box, the answer as plain text under it.
+ * Avatars, names and the prompt and model labels are gone from every message; the model is shown once,
+ * in the box you type in. The edit button of a message shows up when the pointer is over it.
+ */
+.locker-chat-view .theia-ChatNode {
+    position: relative;
+    box-sizing: border-box;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 6px 20px;
+    border: none;
+}
+
+.locker-chat-view .theia-ChatNodeHeader {
+    position: absolute;
+    top: 10px;
+    right: 26px;
+    z-index: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: none;
+}
+
+.locker-chat-view .theia-ChatNodeHeader > .codicon-chevron-down,
+.locker-chat-view .theia-ChatNodeHeader > .codicon-chevron-right,
+.locker-chat-view .theia-ChatNodeHeader .theia-AgentAvatar,
+.locker-chat-view .theia-ChatNodeHeader .theia-AgentLabel,
+.locker-chat-view .theia-ChatNodeHeader .theia-PromptVariantBadge,
+.locker-chat-view .theia-ChatNodeHeader .theia-ModelBadge {
+    display: none;
+}
+
+.locker-chat-view .theia-ChatNodeToolbar {
+    opacity: 0;
+    transition: opacity 0.1s;
+}
+
+.locker-chat-view .theia-ChatNode:hover .theia-ChatNodeToolbar,
+.locker-chat-view .theia-ChatNodeToolbar:focus-within {
+    opacity: 1;
+}
+
+.locker-chat-view .theia-ChatNode > .theia-RequestNode {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--theia-panel-border);
+    border-radius: 8px;
+    background-color: var(--locker-chat-user, var(--theia-input-background));
+}
+
+.locker-chat-view .theia-ChatNode > .theia-ResponseNode {
+    padding: 4px 2px 8px;
+    border-radius: 0;
+    background-color: transparent;
+}
+
+/* Thinking: a quiet line, not a box. */
+.locker-chat-view .theia-ChatNode .theia-thinking {
+    background: none;
+    padding: 2px 0;
+    color: var(--theia-descriptionForeground);
+}
+
+/* The box you type in: one rounded frame, a little lighter when it has the focus, never the accent. */
+.locker-chat-view .chat-input-widget {
+    padding: 0 20px 14px;
+}
+
+.locker-chat-view .theia-ChatInput {
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.locker-chat-view .theia-ChatInput-Editor-Box {
+    border: 1px solid var(--theia-panel-border);
+    border-radius: 10px;
+    background: var(--theia-input-background);
+    box-shadow: none;
+}
+
+.locker-chat-view .theia-ChatInput-Editor-Box:focus-within {
+    border-color: color-mix(in srgb, var(--theia-foreground) 32%, transparent);
+    outline: none;
+    box-shadow: none;
+}
+
+/* An empty chat: the mark in the text color, a short line, and the examples. */
+.locker-chat-view .locker-mark {
+    color: var(--theia-descriptionForeground);
+    opacity: 0.8;
+}
+
+.locker-chat-view .locker-chat-welcome h2 {
+    font-size: 1.35em;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* --- the middle of the window ----------------------------------------------------------------------- */
+
+/* The chat's own tab: no close button, just its name. */
+#theia-main-content-panel .lm-TabBar-tab.locker-chat-tab .lm-TabBar-tabCloseIcon {
+    display: none;
+}
+
+/* The status bar: smaller and quieter. */
+#theia-statusBar {
+    font-size: calc(var(--theia-ui-font-size1) * 0.92);
+}
+
+/* --- quieter toolbars ------------------------------------------------------------------------------- */
+
+/* The chats panel already has a New chat button; the "+" in its header is a duplicate. */
+#theia-left-content-panel .lm-TabBar-toolbar .item:has(> [id="aiSessions:newSession"]) {
+    display: none;
+}
+
+/* Keep only history and the "more" menu on the chat tab. */
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id="ai-chat-ui.home"]),
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id="chat-view.ai-chat-summary-current-session"]),
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id="extract-widget"]),
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id="chat:widget:lock"]) {
+    display: none;
+}
+
+/* A whole page that has the focus (Themes, Providers, a side view) gets no frame; the controls inside it still do. */
+.lm-DockPanel-widget:focus,
+.theia-side-panel .lm-Widget.theia-view-container:focus {
+    outline: none;
+}
