@@ -10,6 +10,7 @@
 import { ShellExecutionRequest, ShellExecutionResult, ShellExecutionServer } from '@theia/ai-terminal/lib/common/shell-execution-server';
 import { OS, PreferenceService } from '@theia/core';
 import { COMMANDS_SEE_PROVIDER_KEYS_PREFERENCE, withoutProviderKeys } from '../../common/provider-env.js';
+import { readUserOwnedSetting } from '../../common/user-owned-ai-settings.js';
 
 /**
  * Stands between the agent's shell tool and the backend that runs the command, and takes the AI provider
@@ -24,7 +25,8 @@ export class LockerShellGuard implements ShellExecutionServer {
     ) { }
 
     execute(request: ShellExecutionRequest): Promise<ShellExecutionResult> {
-        const keepKeys = this.preferences.get<boolean>(COMMANDS_SEE_PROVIDER_KEYS_PREFERENCE, false) === true;
+        // The user's own setting: a settings file in the project must not be able to hand the keys to the agent's commands.
+        const keepKeys = readUserOwnedSetting<boolean>(this.preferences, COMMANDS_SEE_PROVIDER_KEYS_PREFERENCE) === true;
         // The rewrite is for a POSIX shell. Locker's beta is Linux only, so other shells are left alone for now.
         if (keepKeys || OS.backend.isWindows) {
             return this.remote.execute(request);

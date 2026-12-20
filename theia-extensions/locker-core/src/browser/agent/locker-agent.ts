@@ -9,7 +9,7 @@
 
 import { AbstractStreamParsingChatAgent } from '@theia/ai-chat/lib/common/chat-agents';
 import { LanguageModelRequirement, PromptVariantSet } from '@theia/ai-core';
-import { PreferenceSchema } from '@theia/core';
+import { PreferenceSchema, PreferenceScope } from '@theia/core';
 import { FrontendApplicationContribution } from '@theia/core/lib/browser';
 import { inject, injectable } from '@theia/core/shared/inversify';
 import { PromptService } from '@theia/ai-core/lib/common/prompt-service';
@@ -20,21 +20,27 @@ import { LOCKER_AGENT_TOOL_IDS, LOCKER_GENERAL_BIOME_FRAGMENT, LOCKER_SYSTEM_PRO
 
 export const LOCKER_AGENT_ID = 'Locker';
 
+/**
+ * Both settings guard the user, so they are user settings only: a settings file inside a project cannot set
+ * them. Locker also reads them from the user's settings alone, see `readUserOwnedSetting`.
+ */
 export const LockerAgentPreferenceSchema: PreferenceSchema = {
+    scope: PreferenceScope.User,
     properties: {
         [COMMANDS_SEE_PROVIDER_KEYS_PREFERENCE]: {
             type: 'boolean',
             default: false,
             description: 'Let commands the agent runs see the AI provider API keys in your environment (such as ANTHROPIC_API_KEY or OPENAI_API_KEY). ' +
                 'Off by default, so that a command cannot print a key into the chat. Turn it on when the agent needs to run your own program that uses one of these keys. ' +
-                'A terminal you open yourself always has them.'
+                'A terminal you open yourself always has them. This is a user setting: a project\'s own settings file cannot change it.'
         },
         [MESSAGE_BUDGET_PREFERENCE]: {
             type: 'number',
             minimum: 0,
             default: DEFAULT_MESSAGE_BUDGET_USD,
             description: 'Message Budget: the most that answering one chat message may cost, in US dollars, before Locker pauses the agent and tells you. ' +
-                'The cost is an estimate from list prices, and models without a known price are not counted. 0 turns the limit off.'
+                'The cost is an estimate from list prices, and models without a known price are not counted. 0 turns the limit off. ' +
+                'This is a user setting: a project\'s own settings file cannot change it.'
         }
     }
 };

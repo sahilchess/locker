@@ -10,10 +10,12 @@
 import '../../src/browser/style/index.css';
 
 import { AnthropicFrontendApplicationContribution } from '@theia/ai-anthropic/lib/browser/anthropic-frontend-application-contribution';
+import { ToolConfirmationManager } from '@theia/ai-chat/lib/browser/chat-tool-preference-bindings';
 import { ChatAgent } from '@theia/ai-chat/lib/common';
 import { ChatResponsePartRenderer } from '@theia/ai-chat-ui/lib/browser/chat-response-part-renderer';
 import { Agent } from '@theia/ai-core/lib/common';
 import { bindToolProvider } from '@theia/ai-core/lib/common/tool-invocation-registry';
+import { ShellCommandPermissionService } from '@theia/ai-terminal/lib/browser/shell-command-permission-service';
 import { ShellExecutionServer, shellExecutionPath } from '@theia/ai-terminal/lib/common/shell-execution-server';
 import { GoogleFrontendApplicationContribution } from '@theia/ai-google/lib/browser/google-frontend-application-contribution';
 import { ChatWelcomeMessageProvider } from '@theia/ai-chat-ui/lib/browser/chat-tree-view';
@@ -27,6 +29,7 @@ import {
 import { PerspectiveContribution } from '@theia/core/lib/browser/perspective-service';
 import { ContainerModule, interfaces } from '@theia/core/shared/inversify';
 import { LOCKER_PROVIDER_SERVICE_PATH, LockerProviderService } from '../common/provider-protocol.js';
+import { createWithUserOwnedSettings } from '../common/user-owned-ai-settings.js';
 import { LockerAgent, LockerAgentPreferenceSchema, LockerAgentPromptContribution } from './agent/locker-agent.js';
 import { LockerEditFileTool, LockerWriteFileTool } from './agent/locker-edit-tools.js';
 import { LockerFileEdits } from './agent/locker-file-edits.js';
@@ -117,6 +120,18 @@ export default new ContainerModule((bind, _unbind, isBound, rebind) => {
     } else {
         console.warn('Locker: the shell tool is not part of this application, so the agent cannot run commands.');
     }
+
+    // What the agent may do without asking is the user's decision alone. Theia would also take it from a
+    // settings file in the project, which a cloned project can ship and which the agent could write.
+    const useUserOwnedSettings = <T>(service: interfaces.Newable<T>): void => {
+        if (isBound(service)) {
+            rebind(service).toDynamicValue(ctx => createWithUserOwnedSettings(ctx, service)).inSingletonScope();
+        } else {
+            console.warn(`Locker: ${service.name} is not part of this application, so its settings are not guarded.`);
+        }
+    };
+    useUserOwnedSettings(ToolConfirmationManager);
+    useUserOwnedSettings(ShellCommandPermissionService);
 
     // --- the Changes tab ---------------------------------------------------------------------------
     bind(LockerChanges).toSelf().inSingletonScope();
