@@ -8,7 +8,7 @@
  ********************************************************************************/
 
 import { ChatRequestModel, ChatService, ChatSession, MarkdownChatResponseContentImpl, MutableChatRequestModel } from '@theia/ai-chat/lib/common';
-import { DisposableCollection, Emitter, Event, MessageService, PreferenceService } from '@theia/core';
+import { Disposable, Emitter, Event, MessageService, PreferenceService } from '@theia/core';
 import { StorageService } from '@theia/core/lib/browser';
 import { inject, injectable, postConstruct } from '@theia/core/shared/inversify';
 import debounce from '@theia/core/shared/lodash.debounce';
@@ -18,6 +18,7 @@ import {
 } from '../../common/cost/chat-cost.js';
 import { builtinPrice, ModelPrice } from '../../common/cost/prices.js';
 import { OPENROUTER_MODEL_PREFIX } from '../../common/provider-protocol.js';
+import { readUserOwnedSetting } from '../../common/user-owned-ai-settings.js';
 import { LockerProviders } from '../providers/locker-providers.js';
 
 const STORAGE_KEY = 'locker.chat-costs';
@@ -41,7 +42,8 @@ interface StoredChat {
  * the cost of all of it.
  *
  * It also enforces the message budget: when one message has cost more than the user allows, the agent is
- * stopped and the user is told why.
+ * stopped and the user is told why. That holds for every chat, not only the open one: an agent keeps
+ * working, and spending, in a chat the user has switched away from.
  */
 @injectable()
 export class LockerChatCostService {
@@ -64,8 +66,10 @@ export class LockerChatCostService {
     protected readonly onDidChangeEmitter = new Emitter<void>();
     readonly onDidChange: Event<void> = this.onDidChangeEmitter.event;
 
+    /** The open chat, whose cost is shown. */
     protected session: ChatSession | undefined;
-    protected readonly toDisposeOnSession = new DisposableCollection();
+    /** Chat id -> what stops listening to that chat. Every chat is listened to, for the budget. */
+    protected readonly watched = new Map<string, Disposable>();
     protected stored = new Map<string, StoredChat>();
     protected loaded = false;
     protected cost: ChatCost | undefined;
@@ -75,7 +79,6 @@ export class LockerChatCostService {
     /** Messages the budget already stopped, so that each is stopped and explained once. */
     protected readonly stoppedForBudget = new Set<string>();
 
-    protected readonly recomputeSoon = debounce(() => this.recompute(), RECOMPUTE_DELAY_MS, { maxWait: 1000 });
     protected readonly saveSoon = debounce(() => this.save(), SAVE_DELAY_MS, { maxWait: 10000 });
 
     @postConstruct()
@@ -84,9 +87,9 @@ export class LockerChatCostService {
             if (event.type === 'deleted' && this.stored.delete(event.sessionId)) {
                 this.saveSoon();
             }
-            this.follow(this.chatService.getActiveSession());
+            this.follow();
         });
-        this.load().then(() => this.follow(this.chatService.getActiveSession()));
+        this.load().then(() => this.follow());
     }
 
     /** The estimate for the open chat. `undefined` when no chat is open. */
@@ -119,22 +122,48 @@ export class LockerChatCostService {
         }
     }
 
-    protected follow(session: ChatSession | undefined): void {
-        if (!this.loaded || session?.id === this.session?.id) {
+    /** Catches up with the chats there are now, and with which of them is open. */
+    protected follow(): void {
+        if (!this.loaded) {
             return;
         }
-        this.toDisposeOnSession.dispose();
-        this.session = session;
-        if (session) {
-            this.toDisposeOnSession.push(session.model.onDidChange(() => this.recomputeSoon()));
+        const sessions = this.chatService.getSessions();
+        for (const [chatId, listener] of this.watched) {
+            if (!sessions.some(session => session.id === chatId)) {
+                listener.dispose();
+                this.watched.delete(chatId);
+            }
         }
-        this.recompute();
+        for (const session of sessions) {
+            if (!this.watched.has(session.id)) {
+                this.watch(session);
+            }
+        }
+        const open = this.chatService.getActiveSession();
+        if (open?.id !== this.session?.id) {
+            this.session = open;
+            if (open) {
+                this.recompute(open.id);
+            } else {
+                this.setCost(undefined);
+            }
+        }
     }
 
-    protected recompute(): void {
-        const session = this.session;
+    protected watch(session: ChatSession): void {
+        const chatId = session.id;
+        const recomputeSoon = debounce(() => this.recompute(chatId), RECOMPUTE_DELAY_MS, { maxWait: 1000 });
+        const listener = session.model.onDidChange(() => recomputeSoon());
+        this.watched.set(chatId, Disposable.create(() => {
+            listener.dispose();
+            recomputeSoon.cancel();
+        }));
+    }
+
+    /** Works out what a chat has cost, keeps the numbers, and stops its running message if that is over budget. */
+    protected recompute(chatId: string): void {
+        const session = this.chatService.getSession(chatId);
         if (!session) {
-            this.setCost(undefined);
             return;
         }
         const known = this.stored.get(session.id)?.messages ?? {};
@@ -162,7 +191,9 @@ export class LockerChatCostService {
             this.stored.set(session.id, { updated: Date.now(), messages: complete });
             this.saveSoon();
         }
-        this.setCost(sumChatCost(Object.values(messages)));
+        if (session.id === this.session?.id) {
+            this.setCost(sumChatCost(Object.values(messages)));
+        }
         const latest = requests.at(-1);
         if (latest && messages[latest.id]) {
             this.enforceBudget(session, latest, messages[latest.id]);
@@ -209,7 +240,7 @@ export class LockerChatCostService {
                 }
             }
             this.openRouterPrices = prices;
-            this.recompute();
+            [...this.watched.keys()].forEach(chatId => this.recompute(chatId));
         }, error => {
             console.warn('Locker: no OpenRouter prices for the cost estimate.', error);
             // Try again the next time a chat needs them, not on every keystroke of this one.
@@ -221,7 +252,8 @@ export class LockerChatCostService {
         if (this.stoppedForBudget.has(request.id) || !ChatRequestModel.isInProgress(request)) {
             return;
         }
-        const budget = this.preferences.get<number>(MESSAGE_BUDGET_PREFERENCE, DEFAULT_MESSAGE_BUDGET_USD);
+        // The user's own setting: a settings file in the project must not be able to lift the limit.
+        const budget = readUserOwnedSetting<number>(this.preferences, MESSAGE_BUDGET_PREFERENCE) ?? DEFAULT_MESSAGE_BUDGET_USD;
         if (!budgetReached(cost, budget)) {
             return;
         }
@@ -234,7 +266,8 @@ export class LockerChatCostService {
             ));
         }
         this.chatService.cancelRequest(session.id, request.id);
-        this.messages.warn(`Locker paused the agent: this message reached your budget of ${limit} (estimated cost). ` +
+        const where = session.id === this.session?.id ? '' : session.title ? ` in the chat "${session.title}"` : ' in another chat';
+        this.messages.warn(`Locker paused the agent${where}: this message reached your budget of ${limit} (estimated cost). ` +
             'Send "continue" to go on, or change "Message Budget" in Settings.');
     }
 
