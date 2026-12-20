@@ -52,7 +52,7 @@
     "update:theia": "ts-node scripts/update-theia-version.ts",
     "lint": "eslint scripts configs eslint.config.mjs && lerna run lint",
     "lint:fix": "eslint scripts configs eslint.config.mjs --fix && lerna run lint:fix",
-    "postinstall": "theia-patch"
+    "postinstall": "theia-patch && patch-package"
   },
   "theiaPluginsDir": "plugins",
   "theiaPlugins": {

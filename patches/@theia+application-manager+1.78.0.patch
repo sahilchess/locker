@@ -1,0 +1,13 @@
+diff --git a/node_modules/@theia/application-manager/lib/rebuild.js b/node_modules/@theia/application-manager/lib/rebuild.js
+index 0000000..1111111 100644
+--- a/node_modules/@theia/application-manager/lib/rebuild.js
++++ b/node_modules/@theia/application-manager/lib/rebuild.js
+@@ -176,7 +176,7 @@
+ async function runElectronRebuild(modules, forceAbi, token) {
+     const todo = modules.join(',');
+     return new Promise(async (resolve, reject) => {
+-        let command = `npx --no-install electron-rebuild -f -w=${todo} -o=${todo}`;
++        let command = `electron-rebuild -f -w=${todo} -o=${todo}`;
+         if (forceAbi) {
+             command += ` --force-abi ${forceAbi}`;
+         }

@@ -31,7 +31,7 @@ extraResources:
   - from: ../../biomes
     to: app/biomes
 
-# Linux (AppImage) and Windows (installer). Each is built on its own OS: see .github/workflows/release.yml.
+# Linux (AppImage and snap) and Windows (installer). Each is built on its own OS: see .github/workflows/release.yml.
 linux:
   icon: resources/icons/LinuxLauncherIcons
   category: Development
@@ -40,9 +40,18 @@ linux:
     - inode/directory
   target:
     - AppImage
+    - snap
 
 appImage:
   artifactName: ${productName}-${version}-${arch}.${ext}
+
+# Classic confinement: an IDE has to run the user's own compilers, terminals, git, Godot and Java, which a
+# strictly confined snap cannot. The Snap Store has to approve classic once (see docs/publishing.md).
+snap:
+  confinement: classic
+  grade: devel
+  summary: Agent-first AI IDE with biomes for FRC, Godot and general projects
+  artifactName: locker_${version}_${arch}.${ext}
 
 win:
   icon: resources/icons/WindowsLauncherIcon/locker.ico

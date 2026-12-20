@@ -26,9 +26,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The oldest Ubuntu GitHub still offers: an AppImage built here also runs on older distributions.
-          - os: ubuntu-22.04
-            files: applications/electron/dist/*.AppImage
+          # Electron 45's headers need a newer compiler than Ubuntu 22.04 has.
+          - os: ubuntu-24.04
+            files: |
+              applications/electron/dist/*.AppImage
+              applications/electron/dist/*.snap
           - os: windows-2022
             files: applications/electron/dist/*.exe
     runs-on: ${{ matrix.os }}
@@ -47,7 +49,7 @@ jobs:
 
       - name: Linux build tools
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev squashfs-tools
 
       - name: Install
         run: yarn install --frozen-lockfile --network-timeout 600000
@@ -83,4 +85,4 @@ jobs:
         run: |
           tag="${GITHUB_REF_NAME}"
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --prerelease --title "Locker $tag" --notes "Downloads are below."
-          gh release upload "$tag" ${{ matrix.files }} --clobber
+          gh release upload "$tag" $(echo "${{ matrix.files }}") --clobber
