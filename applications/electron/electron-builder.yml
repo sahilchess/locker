@@ -10,6 +10,8 @@ asarUnpack:
   - "**/lib/prebuilds/**"
 nodeGypRebuild: false
 npmRebuild: false
+# No update server: without this, the repository address would be written into the app as a place to look for updates.
+publish: null
 
 directories:
   buildResources: resources
