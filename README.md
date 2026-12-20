@@ -23,12 +23,16 @@ You bring your own API key.
   the right one when it recognises the folder, and the bar at the top always shows which one you are in.
   - **FRC**: the agent checks your project and looks classes up in *your installed* WPILib before it writes
     code, then builds with WPILib's JDK. Build and Deploy buttons (Deploy always asks first).
-  - **Godot** and **General** are there too; the Godot tools are being finished.
+  - **Godot**: the agent reads your project, looks calls up in *your installed* Godot 4, and can run the game
+    without a window to see the errors. Run game and Open in Godot buttons, and GDScript checking in the editor.
+  - **General** for everything else.
+- **Themes.** Four built in (Midnight Lab, Paper, Pit Lane, Pixel Grove) that colour the whole app, the chat
+  and your code. Make your own on the Themes page with a live preview, and share it as a small file
+  (export and import). Each biome can bring its theme along.
 - **Everything a regular IDE has**: editor, terminal, search, git and extensions from [Open VSX](https://open-vsx.org),
   because Locker is built on [Eclipse Theia](https://theia-ide.org).
 
-Still to come before the beta: the Godot biome end to end, themes with a custom theme editor, and a packaged
-AppImage.
+Still to come before the beta: a packaged AppImage.
 
 ## Bring your own key
 

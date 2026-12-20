@@ -151,6 +151,49 @@ A review of the Day 2 code (by reading it, not running it) found real holes. Fix
   service, the FRC tools against the fixture, the Godot tools against the fixture and the installed Godot; one
   slow real Gradle build is opt-in).
 
+## Day 4 (Godot and themes): what was built and what was checked
+- **Theme engine.** A theme is one small file (`themes/*.lockertheme.json`): interface colours, chat colours,
+  seven code colours, fonts, corner radius and density. Locker turns it into a full editor theme, so one file
+  colours the panels, the chat, the terminal and the code. Applying is live, no restart.
+- **Four built-in themes**: Midnight Lab (default), Paper (light), Pit Lane, Pixel Grove. Checked each one on
+  the editor background, the chat, the bars, the accent, the code colours, the corners and the fonts.
+- **Themes page** (sidebar → Themes): pick a theme, or make your own with a live preview. Wrong values are
+  explained next to the field ("is not a hex color like #7c5cff"), and text that would be hard to read on its
+  background is pointed out. Your own themes are
+  kept in your user settings. **Export** writes a `.lockertheme.json`; **Import** reads one, and a file is data
+  only: unknown or broken parts are listed in a dialog and nothing is applied.
+- **Checked**: made a theme, exported it, deleted it, imported it: the same theme came back, it applied to the
+  interface, the chat and the code (a keyword in the chosen colour), and it was still there after a restart.
+- **Theme follows biome**: Pit Lane in FRC, Pixel Grove in Godot, Midnight Lab in General. A theme picked by
+  hand stays until you enter a biome yourself. `locker.themes.matchBiome` turns it off.
+- **Godot tools**, all local:
+  - `godot_project_info`: Godot version of the project, main scene, autoloads, input actions, scripts and scenes.
+  - `godot_api`: looks classes, methods and properties up in the API of *the installed* Godot (asked from the
+    engine itself the first time, then cached), so the agent writes Godot 4 calls, not Godot 3 ones.
+  - `godot_scene_tree`: the nodes of a scene file with their types and scripts.
+  - `godot_run_game`: runs the game without a window for a few seconds and returns the errors and warnings;
+    asks before it runs.
+- **Buttons**: "Run game" and "Open in Godot", in a terminal like the FRC ones.
+- **Finding Godot**: the `locker.godot.path` setting (or `LOCKER_GODOT_PATH`), then `godot`/`godot4` on the
+  PATH, then the Flatpak (`org.godotengine.Godot`), then a few usual install folders.
+- **GDScript in the editor**: the `godot-tools` extension is bundled from Open VSX (MIT). It wants the path of
+  one program, so the first time a Godot project is opened Locker fills in `godotTools.editorPath.godot4`
+  (for a Flatpak it writes a two-line launcher script to `~/.locker/bin/godot`), and
+  `godotTools.lsp.headless` is on by default, so the extension starts Godot's language server itself without
+  opening the Godot editor. Checked on a new profile: no "invalid executable" message, the status bar says
+  "Connected", a deliberate syntax error is underlined, and the Godot process ends when Locker closes.
+- **End-of-day check** (Claude Haiku 5.5, a copy of `test/fixtures/godot-4.7`): "make the player
+  double-jump". The agent called `godot_project_info`, read `player.gd`, proposed one edit (+10 −2: a jump
+  counter that resets on the floor), and `godot_run_game` came back with no errors. Godot's own
+  `--check-only` accepts the script. Under $0.01.
+- Seen in that check: the model sent a malformed list of edits four times before getting it right, and each
+  time an approval card appeared for an edit that could not work. Listed under post-beta.
+- Limits: the `godot-tools` icon shows in the left bar in every project; its "restart extension host" button
+  and jumping from the Godot editor to a line are VS Code features that do nothing here; it only wakes up when
+  `project.godot` is in the top folder.
+- The fixture is a small game made for this repository out of plain shapes, with no outside art.
+- Unit tests: `locker-themes` 94, `locker-biomes` 249 (one opt-in), `locker-core` 175.
+
 ## Packages removed from the template's app, and why
 - `@theia/ai-chatgpt`, `@theia/ai-copilot`, `@theia/ai-claude-code`, `@theia/ai-codex`: subscription sign-ins.
   Out of the beta until each provider's terms are checked (plan §1). Anthropic does not allow third-party
@@ -173,6 +216,7 @@ A review of the Day 2 code (by reading it, not running it) found real holes. Fix
   that only look things up. Everything else asks.
 - `defaultTheme: "locker-midnight-lab"`.
 - `redhat.telemetry.enabled: false` for the bundled Java extension.
+- `godotTools.lsp.headless: true`, so the Godot extension starts the language server without the Godot editor.
 
 ## Testing without touching the real desktop
 - Headless: `electron --ozone-platform=headless --ozone-override-screen-size=1600,1000 --remote-debugging-port=9333`,
@@ -198,6 +242,9 @@ A review of the Day 2 code (by reading it, not running it) found real holes. Fix
   configuration instead of Locker's Providers page.
 - The notice about using a key from the environment can come back after "Stop using it".
 - The Outline view sits in the right panel next to Files and Changes.
+- When the model sends an edit that cannot work (text not found, broken list of edits), answer it with the
+  error straight away instead of showing an approval card first.
+- Hide the Godot extension's icon outside Godot projects.
 - Cost: count the chat-naming call, use OpenRouter's own `cost` field, and read cached-token details from
   OpenAI-compatible providers. Price table dates to look at again: 2027-01-12 (Gemini cache writes),
   2027-01-22 (Claude Opus 4.5 retires), 2027-05-07 (gemini-3.1-flash-lite).
