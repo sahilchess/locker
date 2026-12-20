@@ -12,6 +12,9 @@
 // offers a tool whose name contains "FileList"; the follow-up request with the tool result gets a text answer.
 // "write file <path> with <text>" gets a call to Locker's write tool the same way, which is enough to try
 // approvals, diffs and the Changes tab without a real model.
+// "broken edit <path>" gets an edit call whose arguments cannot be read.
+// "fail 401", "fail 402", "fail 404" and "fail 429" get the error OpenRouter answers for a rejected key, an
+// empty balance, a model that cannot use tools and a rate limit, to see how the chat explains each of them.
 import { createServer } from 'node:http';
 import { appendFileSync } from 'node:fs';
 
@@ -40,6 +43,22 @@ const MODELS = [
 ];
 
 const unauthorized = { error: { message: 'User not found.', code: 401 } };
+
+// The wording of the messages is OpenRouter's own; the bodies have its shape: { error: { message, code } }.
+const FAILURES = {
+    401: unauthorized,
+    402: { error: { message: 'Insufficient credits. Add more using https://openrouter.ai/settings/credits', code: 402 } },
+    404: { error: { message: 'No endpoints found that support tool use. To learn more about provider routing, visit: https://openrouter.ai/docs/provider-routing', code: 404 } },
+    429: { error: { message: 'Rate limit exceeded: free-models-per-min. ', code: 429 } }
+};
+
+/** The status asked for by a last user message that is "fail <status>", if the mock knows that failure. */
+function requestedFailure(body) {
+    const messages = Array.isArray(body.messages) ? body.messages : [];
+    const last = messages[messages.length - 1] ?? {};
+    const status = last.role === 'user' ? /^fail (\d{3})$/im.exec(textOf(last.content).trim())?.[1] : undefined;
+    return status && FAILURES[status] ? Number(status) : undefined;
+}
 
 function record(entry) {
     if (logFile) {
@@ -89,6 +108,11 @@ function plan(body) {
     if (last.role === 'user' && write && tools.some(tool => tool?.function?.name === 'locker_writeFile')) {
         const args = JSON.stringify({ path: write[1], content: `${write[2]}\n` });
         return { toolCall: { id: `call_mock_${Date.now()}`, name: 'locker_writeFile', args } };
+    }
+    // An edit whose list of edits is not JSON, the way small models sometimes send it.
+    if (last.role === 'user' && /^broken edit (\S+)$/im.test(asked) && tools.some(tool => tool?.function?.name === 'locker_editFile')) {
+        const args = JSON.stringify({ path: /^broken edit (\S+)$/im.exec(asked)[1], edits: '[{"oldText": "a", "newText": ' });
+        return { toolCall: { id: `call_mock_${Date.now()}`, name: 'locker_editFile', args } };
     }
     return { text: 'Hello from the mock OpenRouter model. This reply arrives in small pieces so that streaming can be seen working end to end.' };
 }
@@ -156,6 +180,10 @@ const server = createServer(async (request, response) => {
             });
             if (!authorized(request)) {
                 return json(response, 401, unauthorized);
+            }
+            const failure = requestedFailure(body);
+            if (failure) {
+                return json(response, failure, FAILURES[failure]);
             }
             const planned = plan(body);
             return body.stream === true ? await streamCompletion(response, body, planned) : json(response, 200, completion(body, planned));
