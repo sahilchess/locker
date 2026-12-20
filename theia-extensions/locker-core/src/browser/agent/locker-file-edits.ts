@@ -15,10 +15,13 @@ import { URI } from '@theia/core';
 import { ContentReplacerV2Impl } from '@theia/core/lib/common/content-replacer-v2-impl';
 import { inject, injectable, optional } from '@theia/core/shared/inversify';
 import { FileService } from '@theia/filesystem/lib/browser/file-service';
+import { FileSystemProviderErrorCode, FileType, toFileSystemProviderErrorCode } from '@theia/filesystem/lib/common/files';
+import { foundChangedByOthers } from '../../common/edit-baseline.js';
 import {
     EditPlan, LOCKER_EDIT_FILE_TOOL_ID, LOCKER_WRITE_FILE_TOOL_ID, parseEditFileArguments, parseWriteFileArguments, planEdit, planWrite
 } from '../../common/edit-plan.js';
 import { countChangedLines, formatChangeCounts, splitLines } from '../../common/line-diff.js';
+import { protectedFolderIn, protectedFolderMessage } from '../../common/protected-paths.js';
 
 /** What a call to one of the edit tools would do, worked out without doing it. */
 export type LockerEditPreview =
@@ -43,10 +46,17 @@ export interface LockerFileBaseline {
     content: string;
     /** The folders that had to be made for a file the agent created, the deepest first. Undo takes them away again if they are empty. */
     createdFolders?: string[];
+    /**
+     * True once someone else was found to have changed the file between two of the agent's edits. It stays
+     * true: undoing goes back past that change as well, so Undo has to ask first.
+     */
+    editedByOthers?: boolean;
 }
 
 /** Where a saved change keeps `createdFolders`, so that it is still known after a restart. */
 export const CREATED_FOLDERS_DATA_KEY = 'lockerCreatedFolders';
+/** Where a saved change keeps `editedByOthers`. */
+export const EDITED_BY_OTHERS_DATA_KEY = 'lockerEditedByOthers';
 const MAX_CREATED_FOLDERS = 32;
 
 /** A baseline plus what Locker needs to tell whether the file was changed by someone else afterwards. */
@@ -106,12 +116,18 @@ export class LockerFileEdits {
         }
         const path = parsed.value.path;
         let uri: URI;
+        let existing: string | undefined;
         try {
-            uri = await this.scope.resolveAccessiblePath(path);
+            // One file has one URI here, however its path was written: the URI is the key for the queue and the baseline.
+            uri = WorkspaceFunctionScope.withoutTrailingSeparator((await this.scope.resolveAccessiblePath(path)).normalizePath());
+            const refusal = await this.refusalFor(path, uri);
+            if (refusal) {
+                return { ok: false, path, error: refusal };
+            }
+            existing = await this.readExisting(path, uri);
         } catch (error) {
             return { ok: false, path, error: messageOf(error) };
         }
-        const existing = await this.files.read(uri);
         const plan: EditPlan = 'content' in parsed.value
             ? planWrite(existing, parsed.value)
             : planEdit(existing, parsed.value, this.replacer);
@@ -169,7 +185,7 @@ export class LockerFileEdits {
             state: 'pending',
             targetState: after,
             originalState: baseline.content,
-            data: baseline.createdFolders?.length ? { [CREATED_FOLDERS_DATA_KEY]: baseline.createdFolders } : undefined,
+            data: dataOf(baseline),
             requestId: ctx.request.id,
             chatSessionId: chatId
         });
@@ -203,7 +219,7 @@ export class LockerFileEdits {
     /** The file's state from before the agent first edited it in this chat, when known. */
     getBaseline(chatId: string, uri: URI): LockerFileBaseline | undefined {
         const known = this.baselines.get(chatId)?.get(uri.toString());
-        return known && { existed: known.existed, content: known.content, createdFolders: known.createdFolders };
+        return known && { existed: known.existed, content: known.content, createdFolders: known.createdFolders, editedByOthers: known.editedByOthers };
     }
 
     /**
@@ -231,6 +247,10 @@ export class LockerFileEdits {
             // The chat's change list catches up a moment after an edit. Past that, a missing entry means the
             // user removed the change by other means, and the next edit starts over from the file as it is now.
             if (listed || Date.now() - known.editedAt < CHANGE_LIST_SETTLE_MS) {
+                if (foundChangedByOthers(known.written, existing)) {
+                    // The file is not as the agent left it: the user, or a tool, changed it in between.
+                    known.editedByOthers = true;
+                }
                 return known;
             }
         }
@@ -241,6 +261,9 @@ export class LockerFileEdits {
             baseline = listed.type === 'add'
                 ? { existed: false, content: '', createdFolders: readCreatedFolders(listed.data) }
                 : { existed: true, content: original ?? '' };
+            if (readEditedByOthers(listed.data) || (listed.state === 'applied' && foundChangedByOthers(listed.targetState, existing))) {
+                baseline.editedByOthers = true;
+            }
         } else {
             baseline = existing === undefined
                 ? { existed: false, content: '', createdFolders: await this.missingFolders(uri) }
@@ -253,6 +276,70 @@ export class LockerFileEdits {
         }
         chat.set(key, { ...baseline, editedAt: Date.now() });
         return baseline;
+    }
+
+    /** Why the agent may not write this file, when it may not. */
+    protected async refusalFor(path: string, uri: URI): Promise<string | undefined> {
+        const root = this.scope.getContainingRoot(uri);
+        const folder = protectedFolderIn((root?.relative(uri) ?? uri.path).toString());
+        if (folder) {
+            return protectedFolderMessage(path, folder);
+        }
+        const link = await this.findLink(uri);
+        if (link) {
+            const name = root?.relative(link)?.toString() || link.path.base;
+            return `The agent may not change ${path}: ${name} is a link to another place, which can be outside the project. ` +
+                'Use the path of the real file if it is in the project, or ask the user to make this change themselves.';
+        }
+        return undefined;
+    }
+
+    /**
+     * The first symbolic link on the way from the project folder down to the file, if there is one. What is
+     * written through a link lands wherever the link points, and only the path of the link is known to be
+     * inside the project. The project folder itself may be a link: the user chose to open it.
+     */
+    async findLink(uri: URI): Promise<URI | undefined> {
+        // Outside the project (a folder the user allowed in the settings) only the file itself is looked at.
+        const root = this.scope.getContainingRoot(uri) ?? uri.parent;
+        const below = root.relative(uri);
+        if (!below) {
+            return undefined;
+        }
+        const provider = await this.fileService.activateProvider(uri.scheme);
+        let current = root;
+        for (const name of below.toString().split('/').filter(part => part.length > 0)) {
+            current = current.resolve(name);
+            let type: FileType;
+            try {
+                type = (await provider.stat(current)).type;
+            } catch (error) {
+                if (toFileSystemProviderErrorCode(error) === FileSystemProviderErrorCode.FileNotFound) {
+                    // Not there yet, so nothing below it is either.
+                    return undefined;
+                }
+                throw error;
+            }
+            if ((type & FileType.SymbolicLink) !== 0) {
+                return current;
+            }
+        }
+        return undefined;
+    }
+
+    /**
+     * The file's text, or `undefined` when there is no such file. A file that is there but cannot be read is
+     * an error and not a missing file: taking it for missing would overwrite it, and Undo would then delete it.
+     */
+    protected async readExisting(path: string, uri: URI): Promise<string | undefined> {
+        if (!await this.fileService.exists(uri)) {
+            return undefined;
+        }
+        const text = await this.files.read(uri);
+        if (text === undefined) {
+            throw new Error(`${path} is there but could not be read (it may be a folder, or a file that cannot be opened as text), so it was not changed.`);
+        }
+        return text;
     }
 
     /** The folders above a new file that do not exist yet, the deepest first. */
@@ -287,7 +374,7 @@ export class LockerFileEdits {
      */
     protected async settleAfterFailure(chatId: string, uri: URI, changeSet: ChangeSet, baseline: LockerFileBaseline, requestId: string): Promise<void> {
         try {
-            const current = await this.files.read(uri);
+            const current = await this.readExisting(uri.path.base, uri);
             const untouched = baseline.existed ? current === baseline.content : current === undefined;
             if (untouched) {
                 changeSet.removeElements(uri);
@@ -300,6 +387,7 @@ export class LockerFileEdits {
                 state: 'applied',
                 targetState: current ?? '',
                 originalState: baseline.content,
+                data: dataOf(baseline),
                 requestId,
                 chatSessionId: chatId
             }));
@@ -324,6 +412,23 @@ export class LockerFileEdits {
 export function readCreatedFolders(data: { [key: string]: unknown } | undefined): string[] | undefined {
     const value = data?.[CREATED_FOLDERS_DATA_KEY];
     return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string').slice(0, MAX_CREATED_FOLDERS) : undefined;
+}
+
+/** Reads `editedByOthers` back from the data of a saved change. */
+export function readEditedByOthers(data: { [key: string]: unknown } | undefined): boolean {
+    return data?.[EDITED_BY_OTHERS_DATA_KEY] === true;
+}
+
+/** What a saved change has to carry for Undo to still be right after a restart. */
+function dataOf(baseline: LockerFileBaseline): { [key: string]: unknown } | undefined {
+    const data: { [key: string]: unknown } = {};
+    if (baseline.createdFolders?.length) {
+        data[CREATED_FOLDERS_DATA_KEY] = baseline.createdFolders;
+    }
+    if (baseline.editedByOthers) {
+        data[EDITED_BY_OTHERS_DATA_KEY] = true;
+    }
+    return Object.keys(data).length > 0 ? data : undefined;
 }
 
 /** Theia recognises a tool failure by this shape, which is what lets it notice an agent repeating a failing call. */

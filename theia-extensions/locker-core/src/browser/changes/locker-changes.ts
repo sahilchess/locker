@@ -14,8 +14,9 @@ import { DisposableCollection, Emitter, Event, URI } from '@theia/core';
 import { open, OpenerService } from '@theia/core/lib/browser';
 import { inject, injectable, postConstruct } from '@theia/core/shared/inversify';
 import { FileService } from '@theia/filesystem/lib/browser/file-service';
+import { undoLosesOtherChanges } from '../../common/edit-baseline.js';
 import { countChangedLines } from '../../common/line-diff.js';
-import { LockerFileBaseline, LockerFileEdits, readCreatedFolders } from '../agent/locker-file-edits.js';
+import { LockerFileBaseline, LockerFileEdits, readCreatedFolders, readEditedByOthers } from '../agent/locker-file-edits.js';
 
 /** What the chat did to a file, compared with how the file was before the chat touched it. */
 export type LockerChangeKind = 'created' | 'modified' | 'deleted';
@@ -29,7 +30,10 @@ export interface LockerChange {
     readonly kind: LockerChangeKind;
     /** False while the change is only a suggestion that has not been written to the file. */
     readonly applied: boolean;
-    /** True when the file no longer reads the way the agent left it: the user, or a tool, changed it afterwards. */
+    /**
+     * True when the file holds changes that are not the agent's: it no longer reads the way the agent left it,
+     * or the user, or a tool, changed it between two of the agent's edits. Undo would take those changes away too.
+     */
     readonly editedSince: boolean;
     /** The file before the chat touched it. Empty for a file the chat created. */
     readonly before: string;
@@ -140,7 +144,7 @@ export class LockerChanges {
             after = current ?? '';
             deleted = current === undefined;
             const written = this.edits.getWrittenContent(chatId, uri) ?? target;
-            editedSince = element.type === 'delete' ? current !== undefined : current !== written;
+            editedSince = undoLosesOtherChanges({ editedByOthers: origin.editedByOthers, deletes: element.type === 'delete', current, written });
         } else {
             deleted = element.type === 'delete';
             after = deleted ? '' : target;
@@ -168,7 +172,12 @@ export class LockerChanges {
         }
         // A chat restored after a restart, or a change made by another agent's tools: the saved change knows.
         const original = element instanceof ChangeSetFileElement ? await element.getOriginalContent() : undefined;
-        return { existed: element.type !== 'add', content: original ?? '', createdFolders: readCreatedFolders(element.data) };
+        return {
+            existed: element.type !== 'add',
+            content: original ?? '',
+            createdFolders: readCreatedFolders(element.data),
+            editedByOthers: readEditedByOthers(element.data)
+        };
     }
 
     /** Opens the file's diff against how it was before the chat touched it. */
@@ -219,6 +228,11 @@ export class LockerChanges {
                 if (change.editedSince && !force) {
                     return { done: false, reason: 'needs-confirmation' };
                 }
+                // Undo writes or removes whatever the path leads to now. A link put there since would lead it elsewhere.
+                const link = await this.edits.findLink(uri);
+                if (link) {
+                    throw new Error(`${link.path.base} is a link to another place, so nothing was changed. Put the file back by hand if you need to.`);
+                }
                 const origin = await this.originOf(session.id, element);
                 if (origin.existed) {
                     await this.files.write(uri, origin.content);
@@ -240,15 +254,19 @@ export class LockerChanges {
         await this.session?.model.changeSet.getElementByURI(uri)?.apply?.();
     }
 
-    /** Removes a file the chat created. It goes to the system's trash where there is one, so it can be had back. */
+    /**
+     * Removes a file the chat created. It goes to the system's trash, so it can be had back. When that does
+     * not work the file stays where it is: Undo never deletes a file for good.
+     */
     protected async remove(uri: URI): Promise<void> {
         if (!await this.fileService.exists(uri)) {
             return;
         }
         try {
             await this.fileService.delete(uri, { useTrash: true });
-        } catch {
-            await this.fileService.delete(uri);
+        } catch (error) {
+            console.warn(`Locker: could not move ${uri.path.base} to the trash.`, error);
+            throw new Error('the file could not be moved to the trash, so it was left where it is. Delete it yourself if you do not want it.');
         }
     }
 
