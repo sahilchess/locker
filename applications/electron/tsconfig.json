@@ -13,6 +13,9 @@
         "path": "../../theia-extensions/locker-themes"
       },
       {
+        "path": "../../theia-extensions/locker-biomes"
+      },
+      {
         "path": "../../theia-extensions/product"
       }
     ]

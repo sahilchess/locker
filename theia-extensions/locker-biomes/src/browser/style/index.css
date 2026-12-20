@@ -1,0 +1,235 @@
+/* SPDX-License-Identifier: MIT */
+
+/* --- the biome bar at the top of the window ---------------------------------------------------------- */
+
+#main-toolbar.locker-biome-bar {
+    padding: 0 var(--theia-ui-padding);
+    min-height: 30px;
+}
+
+.locker-biome-bar-row {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--theia-ui-padding) * 1.5);
+    min-width: 0;
+    height: 30px;
+    font-size: var(--theia-ui-font-size1);
+}
+
+.locker-biome-bar button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.locker-biome-bar button:focus-visible {
+    outline: 1px solid var(--theia-focusBorder);
+    outline-offset: -1px;
+}
+
+.locker-biome-switch {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--theia-ui-padding);
+    height: 22px;
+    padding: 0 calc(var(--theia-ui-padding) * 1.2) 0 var(--theia-ui-padding);
+    border: 1px solid color-mix(in srgb, var(--locker-biome-color) 55%, transparent);
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--locker-biome-color) 16%, transparent);
+    font-weight: 600;
+}
+
+.locker-biome-switch:hover {
+    background: color-mix(in srgb, var(--locker-biome-color) 28%, transparent);
+}
+
+.locker-biome-switch .locker-biome-icon {
+    color: var(--locker-biome-color);
+}
+
+.locker-biome-switch .codicon-chevron-down {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.locker-biome-folder {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--theia-descriptionForeground);
+}
+
+.locker-biome-folder::after {
+    content: '/';
+}
+
+.locker-biome-bar .locker-biome-link {
+    flex: 0 0 auto;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--theia-textLink-foreground);
+}
+
+.locker-biome-bar .locker-biome-link:hover {
+    text-decoration: underline;
+}
+
+.locker-biome-offer {
+    flex: 0 1 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--theia-ui-padding);
+    min-width: 0;
+    height: 22px;
+    padding: 0 2px 0 calc(var(--theia-ui-padding) * 1.2);
+    border-radius: 11px;
+    background: var(--theia-editorWidget-background, var(--theia-sideBar-background));
+    border: 1px solid var(--theia-widget-border, var(--theia-panel-border));
+}
+
+.locker-biome-offer-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.locker-biome-actions {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--theia-ui-padding);
+}
+
+.locker-biome-action {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--theia-ui-padding) * 0.7);
+    height: 22px;
+    padding: 0 calc(var(--theia-ui-padding) * 1.3);
+    border: 1px solid var(--theia-widget-border, var(--theia-panel-border));
+    border-radius: 4px;
+    background: none;
+}
+
+.locker-biome-action:hover:not(:disabled) {
+    background: var(--theia-toolbar-hoverBackground);
+}
+
+.locker-biome-action:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.locker-biome-action .codicon {
+    font-size: 14px;
+    color: var(--locker-biome-color);
+}
+
+.locker-biome-bar-space {
+    flex: 1 1 auto;
+}
+
+.locker-biome-icon-button {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: none;
+    opacity: 0.8;
+}
+
+.locker-biome-icon-button:hover {
+    background: var(--theia-toolbar-hoverBackground);
+    opacity: 1;
+}
+
+/* --- the biome cards on the start screen ------------------------------------------------------------- */
+
+.locker-start-biomes h2 {
+    margin: 0 0 4px 0;
+    font-size: 1.1em;
+    font-weight: 600;
+}
+
+.locker-start-biomes-hint {
+    margin: 0 0 calc(var(--theia-ui-padding) * 2) 0;
+    color: var(--theia-descriptionForeground);
+}
+
+.locker-start-biome-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: calc(var(--theia-ui-padding) * 2);
+}
+
+.locker-start-biome {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--theia-ui-padding) * 2);
+    padding: calc(var(--theia-ui-padding) * 2) calc(var(--theia-ui-padding) * 2.5);
+    border: 1px solid var(--theia-widget-border, var(--theia-panel-border));
+    border-left: 3px solid var(--locker-biome-color);
+    border-radius: 8px;
+    background: var(--theia-sideBar-background);
+    color: var(--theia-foreground);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.locker-start-biome:hover {
+    background: var(--theia-list-hoverBackground);
+}
+
+.locker-start-biome:focus-visible {
+    outline: 1px solid var(--theia-focusBorder);
+    outline-offset: 1px;
+}
+
+.locker-start-biome-current {
+    border-color: var(--locker-biome-color);
+}
+
+.locker-start-biome-icon {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    font-size: 20px !important;
+    color: var(--locker-biome-color);
+}
+
+.locker-start-biome-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.locker-start-biome-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--theia-ui-padding);
+    font-weight: 600;
+}
+
+.locker-start-biome-tag {
+    padding: 0 6px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--locker-biome-color) 22%, transparent);
+    font-size: 0.8em;
+    font-weight: 400;
+}
+
+.locker-start-biome-tagline {
+    color: var(--theia-descriptionForeground);
+}

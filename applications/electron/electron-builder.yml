@@ -26,6 +26,8 @@ files:
 extraResources:
   - from: ../../plugins
     to: app/plugins
+  - from: ../../biomes
+    to: app/biomes
 
 # The beta only ships for Linux. Windows and macOS targets come back after the beta
 # (see the upstream theia-ide template for their configuration).

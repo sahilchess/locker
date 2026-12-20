@@ -39,6 +39,13 @@ if (isAppImage) {
     process.env.THEIA_DEFAULT_PLUGINS = `local-dir:${bundledPluginsDir}`;
 }
 
+// Locker's built-in biomes are plain files next to the app: at the top of the repository in development and in
+// the resources folder when installed. The backend is told where, because only this script knows which it is.
+const lockerDataDir = isInsideAsar
+    ? path.join(process.resourcesPath, 'app')
+    : path.resolve(__dirname, '..', '..', '..');
+process.env.LOCKER_BIOMES_DIR ||= path.join(lockerDataDir, 'biomes');
+
 // Handover to the auto-generated electron application handler.
 // It is bundled as an ES module, see lib/backend/package.json.
 import('../lib/backend/electron-main.js').catch(error => {

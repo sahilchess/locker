@@ -1,0 +1,30 @@
+{
+    // Compiles the backend half of the biome system (catalog, folder inspection, tool calls, action plans) with its
+    // tests for `node --test`. No IDE framework and no "dom". From the repo root:
+    //   node_modules/.bin/tsc -p theia-extensions/locker-biomes/tsconfig.backend-test.json --noEmit false --outDir <dir>
+    //   node --test "<dir>/test/backend/*.test.js"
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "rootDir": ".",
+        "outDir": "../../node_modules/.cache/locker-backend-test",
+        "strict": true,
+        "noEmit": true,
+        "noEmitOnError": true,
+        "composite": false,
+        "declaration": false,
+        "declarationMap": false,
+        "lib": ["ES2023"],
+        "types": ["node"]
+    },
+    "include": [
+        "src/common",
+        "src/node/biome-backend.ts",
+        "src/node/biome-loader.ts",
+        "src/node/biome-paths.ts",
+        "src/node/biome-scan.ts",
+        "src/node/frc",
+        "src/node/godot",
+        "test/backend",
+        "test/biome/helpers.ts"
+    ]
+}

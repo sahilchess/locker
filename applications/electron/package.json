@@ -46,7 +46,12 @@
             "context_addFile": "always_allow",
             "context_ListChatContext": "always_allow",
             "context_ResolveChatContext": "always_allow",
-            "todoWrite": "always_allow"
+            "todoWrite": "always_allow",
+            "frc_project_info": "always_allow",
+            "frc_wpilib_api": "always_allow",
+            "godot_project_info": "always_allow",
+            "godot_api": "always_allow",
+            "godot_scene_tree": "always_allow"
           }
         },
         "electron": {
@@ -132,6 +137,7 @@
     "@theia/vsx-registry": "1.78.0",
     "@theia/workspace": "1.78.0",
     "fs-extra": "^9.1.0",
+    "locker-biomes-ext": "0.0.1-beta",
     "locker-core-ext": "0.0.1-beta",
     "locker-product-ext": "0.0.1-beta",
     "locker-themes-ext": "0.0.1-beta",
