@@ -24,6 +24,7 @@ import * as React from '@theia/core/shared/react';
 import { isEditTool, LOCKER_EDIT_TOOL_IDS, LOCKER_WRITE_FILE_TOOL_ID } from '../../common/edit-plan.js';
 import { countChangedLines } from '../../common/line-diff.js';
 import { formatToolLabel, ToolLabel } from '../../common/tool-labels.js';
+import { toolStepView } from '../../common/tool-step.js';
 import { LockerChangeCounts, LockerDiffView } from './locker-diff-view.js';
 import { LockerEditPreview, LockerEditRecord, LockerFileEdits } from './locker-file-edits.js';
 import { LockerToolLabels } from './locker-tool-labels.js';
@@ -142,21 +143,26 @@ interface LockerToolCallProps {
 
 const LockerToolCall: React.FC<LockerToolCallProps> = props => {
     const { response, label, confirmationMode, requestCanceled } = props;
-    const { confirmationState, rejectionReason } = useToolConfirmationState(response, confirmationMode);
+    // Theia's hook acts on the mode: with "disabled" it denies the call it is given, even one that already ran,
+    // which would replace that call's result. A finished call is past asking, so the hook only gets to watch it.
+    const { confirmationState, rejectionReason } = useToolConfirmationState(response, response.finished ? ToolConfirmationMode.CONFIRM : confirmationMode);
     const edit = isEditTool(response.name);
+    const denial = ToolCallChatResponseContent.isDenialResult(response.result) ? response.result : undefined;
+    const view = toolStepView({
+        finished: response.finished, denied: !!denial, stopped: wasStopped(response), requestCanceled, approval: confirmationState
+    });
 
-    if (confirmationState === 'rejected' || (requestCanceled && !response.finished) || wasStopped(response)) {
+    if (view === 'stopped') {
         const reason = reasonText(rejectionReason);
         return <StepLine icon='circle-slash' tone='muted' text={`Stopped: ${lowerFirst(formatToolLabel(label, false))}`} detail={reason} />;
     }
-    if (confirmationState === 'denied') {
-        const reason = ToolCallChatResponseContent.isDenialResult(response.result) ? response.result.reason : undefined;
-        return <StepLine icon='circle-slash' tone='warning' text={`Not allowed: ${lowerFirst(formatToolLabel(label, false))}`} detail={reason} />;
+    if (view === 'not-allowed') {
+        return <StepLine icon='circle-slash' tone='warning' text={`Not allowed: ${lowerFirst(formatToolLabel(label, false))}`} detail={denial?.reason} />;
     }
-    if (response.finished) {
+    if (view === 'finished') {
         return edit ? <FinishedEdit {...props} /> : <FinishedStep {...props} />;
     }
-    if (confirmationState === 'waiting') {
+    if (view === 'approval') {
         return edit ? <EditApproval {...props} /> : <div className='locker-step-approval'>{props.renderStockConfirmation()}</div>;
     }
     return <div className='locker-step locker-step-running'>
