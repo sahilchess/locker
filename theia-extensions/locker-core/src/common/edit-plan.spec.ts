@@ -9,9 +9,13 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { ContentReplacerV2Impl } from '@theia/core/lib/common/content-replacer-v2-impl.js';
 import {
-    isEditTool, MAX_WRITE_CHARACTERS, parseEditFileArguments, parseWriteFileArguments, planEdit, planWrite, TextReplacer
+    isEditTool, isText, looseLineMatches, MAX_WRITE_CHARACTERS, parseEditFileArguments, parseWriteFileArguments, planEdit, planWrite, TextReplacer
 } from './edit-plan.js';
+
+/** The replacer the app uses. It settles for a looser match when the exact text is not in the file. */
+const realReplacer: TextReplacer = new ContentReplacerV2Impl();
 
 /** Exact matching only: enough to test the planning around the real replacer. */
 const exactReplacer: TextReplacer = {
@@ -126,4 +130,82 @@ test('an empty oldText is refused instead of matching everywhere', () => {
 test('an edit that leaves the text as it was is reported as no change', () => {
     const plan = planEdit('one\n', { path: 'a.ts', edits: [{ oldText: 'one', newText: 'one' }] }, exactReplacer);
     assert.deepEqual(plan, { ok: true, change: 'none', before: 'one\n', after: 'one\n' });
+});
+
+test('an edit that only matches loosely, and matches several lines, is refused', () => {
+    // The file is indented with tabs, the agent wrote spaces: three lines could be meant.
+    const file = 'function a() {\n\treturn value;\n}\nfunction b() {\n\treturn value;\n}\nfunction c() {\n\treturn value;\n}\n';
+    const plan = planEdit(file, { path: 'a.ts', edits: [{ oldText: '    return value;', newText: '    return other;' }] }, realReplacer);
+    assert.equal(plan.ok, false);
+    assert.match(plan.ok ? '' : plan.error, /Edit 1/);
+    assert.match(plan.ok ? '' : plan.error, /3 lines match/);
+    assert.match(plan.ok ? '' : plan.error, /Nothing was changed/);
+});
+
+test('without the check the replacer would change the first of those lines', () => {
+    // Why the check above exists. If this ever fails, the replacer got stricter and the check can go.
+    const file = '\treturn value;\n\treturn value;\n';
+    const { updatedContent, errors } = realReplacer.applyReplacements(file, [{ oldContent: '    return value;', newContent: '    return other;' }]);
+    assert.deepEqual(errors, []);
+    assert.equal(updatedContent, '\treturn other;\n\treturn value;\n');
+});
+
+test('an edit that matches one line loosely is made', () => {
+    const file = 'function a() {\n\treturn value;\n}\n';
+    const plan = planEdit(file, { path: 'a.ts', edits: [{ oldText: '    return value;', newText: '    return other;' }] }, realReplacer);
+    assert.deepEqual(plan, { ok: true, change: 'modify', before: file, after: 'function a() {\n\treturn other;\n}\n' });
+});
+
+test('exact text that is there more than once is refused, and replaced everywhere with replaceAll', () => {
+    const file = '\treturn value;\n\treturn value;\n';
+    const once = planEdit(file, { path: 'a.ts', edits: [{ oldText: '\treturn value;', newText: '\treturn other;' }] }, realReplacer);
+    assert.equal(once.ok, false);
+    const all = planEdit(file, { path: 'a.ts', edits: [{ oldText: '\treturn value;', newText: '\treturn other;', replaceAll: true }] }, realReplacer);
+    assert.deepEqual(all, { ok: true, change: 'modify', before: file, after: '\treturn other;\n\treturn other;\n' });
+});
+
+test('replaceAll does not quietly replace only the first loose match', () => {
+    const file = '\treturn value;\n\treturn value;\n';
+    const plan = planEdit(file, { path: 'a.ts', edits: [{ oldText: '    return value;', newText: '    return other;', replaceAll: true }] }, realReplacer);
+    assert.equal(plan.ok, false);
+    assert.match(plan.ok ? '' : plan.error, /To replace every one of them/);
+});
+
+test('each edit is checked against the text the edits before it left', () => {
+    // After the first edit there is one loose match left, so the second edit is clear.
+    const file = '\tstart();\n\tstop();\n';
+    const plan = planEdit(file, {
+        path: 'a.ts', edits: [{ oldText: '\tstart();', newText: '\tbegin();' }, { oldText: 'stop();  ', newText: 'end();' }]
+    }, realReplacer);
+    assert.deepEqual(plan, { ok: true, change: 'modify', before: file, after: '\tbegin();\n\tend();\n' });
+    // An earlier edit can also make a later one unclear.
+    const doubled = planEdit('\ta();\n\tb();\n', {
+        path: 'a.ts', edits: [{ oldText: '\ta();', newText: '\tb();' }, { oldText: '  b();', newText: '  c();' }]
+    }, realReplacer);
+    assert.equal(doubled.ok, false);
+    assert.match(doubled.ok ? '' : doubled.error, /Edit 2/);
+});
+
+test('counts loose line matches only when the text is not there as given', () => {
+    assert.equal(looseLineMatches('\ta\n\ta\n', '\ta'), 0);
+    assert.equal(looseLineMatches('a\r\nb\r\n', 'a\nb'), 0);
+    assert.equal(looseLineMatches('\ta\n  a\n a \nb\n', '    a'), 3);
+    assert.equal(looseLineMatches('\ta\nb\n', '    a'), 1);
+    assert.equal(looseLineMatches('\ta\n\tb\n\ta\n\tb\n', '  a\n  b'), 0);
+    assert.equal(looseLineMatches('a\n', 'zzz'), 0);
+});
+
+test('a file that is not text is not edited or overwritten', () => {
+    const binary = 'PNG\u0000\u0001\u0002 some text \u0000';
+    assert.equal(isText(binary), false);
+    assert.equal(isText('plain\ntext \u00e9\n'), true);
+    assert.equal(isText(''), true);
+    const edit = planEdit(binary, { path: 'logo.png', edits: [{ oldText: 'some text', newText: 'other' }] }, realReplacer);
+    assert.equal(edit.ok, false);
+    assert.match(edit.ok ? '' : edit.error, /logo\.png is not a text file/);
+    const write = planWrite(binary, { path: 'logo.png', content: 'text' });
+    assert.equal(write.ok, false);
+    assert.match(write.ok ? '' : write.error, /not a text file/);
+    // A new file can have any content.
+    assert.equal(planWrite(undefined, { path: 'new.txt', content: 'text' }).ok, true);
 });

@@ -131,6 +131,9 @@ export function planWrite(existing: string | undefined, args: WriteFileArguments
     if (existing === undefined) {
         return { ok: true, change: 'create', before: '', after: args.content };
     }
+    if (!isText(existing)) {
+        return { ok: false, error: notTextError(args.path) };
+    }
     return { ok: true, change: existing === args.content ? 'none' : 'modify', before: existing, after: args.content };
 }
 
@@ -146,21 +149,66 @@ export function planEdit(existing: string | undefined, args: EditFileArguments, 
             error: `Edit ${emptyIndex + 1} has an empty "oldText". Give the exact text to replace, or use ${LOCKER_WRITE_FILE_TOOL_ID} to replace the whole file.`
         };
     }
-    const { updatedContent, errors } = replacer.applyReplacements(existing, args.edits.map(edit => ({
-        oldContent: edit.oldText,
-        newContent: edit.newText,
-        ...(edit.replaceAll ? { multiple: true } : {})
-    })));
-    if (errors.length > 0) {
-        return {
-            ok: false,
-            error: `${errors.join(' ')} Nothing was changed. Read the file again and copy the text to replace exactly, with enough surrounding lines to make it unique.`
-        };
+    if (!isText(existing)) {
+        return { ok: false, error: notTextError(args.path) };
     }
-    if (updatedContent.length > MAX_WRITE_CHARACTERS) {
+    // One edit at a time, so that each is checked against the text the edits before it have left.
+    let content = existing;
+    for (const [index, edit] of args.edits.entries()) {
+        const candidates = looseLineMatches(content, edit.oldText);
+        if (candidates > 1) {
+            // The replacer would settle for the first of these lines, which may not be the one that was meant.
+            const advice = edit.replaceAll
+                ? 'To replace every one of them, copy the text exactly as it is in the file, with its spaces and tabs.'
+                : 'Copy the text exactly as it is in the file, with enough surrounding lines to make it unique.';
+            return {
+                ok: false,
+                error: `Edit ${index + 1}: the "oldText" is not in the file exactly as given, and ${candidates} lines match it when spaces and tabs are ignored, ` +
+                    `so it is not clear which one is meant. Nothing was changed. Read the file again. ${advice}`
+            };
+        }
+        const { updatedContent, errors } = replacer.applyReplacements(content, [{
+            oldContent: edit.oldText,
+            newContent: edit.newText,
+            ...(edit.replaceAll ? { multiple: true } : {})
+        }]);
+        if (errors.length > 0) {
+            return {
+                ok: false,
+                error: `${errors.join(' ')} Nothing was changed. Read the file again and copy the text to replace exactly, with enough surrounding lines to make it unique.`
+            };
+        }
+        content = updatedContent;
+    }
+    if (content.length > MAX_WRITE_CHARACTERS) {
         return { ok: false, error: 'The file would become too large. Nothing was changed.' };
     }
-    return { ok: true, change: updatedContent === existing ? 'none' : 'modify', before: existing, after: updatedContent };
+    return { ok: true, change: content === existing ? 'none' : 'modify', before: existing, after: content };
+}
+
+/**
+ * Whether a file's content, as it was read, is text. A file with a NUL character in it is a binary file (an
+ * image, a program, a database): it does not survive being read as text and written back.
+ */
+export function isText(content: string): boolean {
+    return !content.includes('\u0000');
+}
+
+function notTextError(path: string): string {
+    return `${path} is not a text file, so it cannot be edited here without damaging it. Nothing was changed.`;
+}
+
+/**
+ * How many lines `oldText` could mean when it is not in the file as given and only matches with the spaces
+ * and tabs around it ignored. 0 when it is in the file as given, line endings aside, or is not a single line.
+ */
+export function looseLineMatches(content: string, oldText: string): number {
+    const sameLineEndings = (text: string): string => text.replace(/\r\n?/g, '\n');
+    if (content.includes(oldText) || sameLineEndings(content).includes(sameLineEndings(oldText))) {
+        return 0;
+    }
+    const wanted = oldText.trim();
+    return content.split(/\r\n|\r|\n/).filter(line => line.trim() === wanted).length;
 }
 
 function parseObject(argString: string | undefined): Parsed<Record<string, unknown>> {
