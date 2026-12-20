@@ -88,6 +88,69 @@ Running log of what was checked while building, so nothing has to be rediscovere
   request setting is needed.
 - Unit tests: `yarn --cwd theia-extensions/locker-core test` (plain `node --test`, no browser).
 
+## Day 2 follow-up: fixes from a second read of the agent code
+A review of the Day 2 code (by reading it, not running it) found real holes. Fixed and checked in the app:
+- **A project could pre-approve the agent.** Theia merges `ai-features.chat.toolConfirmation` from every settings
+  file, including `.vscode/settings.json` inside the project, which a cloned repository can ship and which the
+  agent could write. Now the approval modes and the shell allow/deny lists are read from the user's own settings
+  only, and "Always allow" is saved there too. `locker.agent.messageBudget` and
+  `locker.agent.commandsSeeProviderKeys` are user-level settings for the same reason. Checked: with all of these
+  set in the project's settings file, an edit still asks, the budget is still $1, and "Always allow" lands in the
+  user's `settings.json`.
+- **The edit tools refuse `.vscode/`, `.theia/`, `.locker/` and `.git/`** inside a project, and refuse to write
+  through a symbolic link (it can point outside the project). The agent is told to ask the user instead.
+  Cost: the agent cannot edit `.vscode/launch.json` or `tasks.json` for now.
+- **Undo could throw away a hand edit** made between two agent edits to the same file. The Changes tab now
+  remembers that somebody else changed the file and asks before Undo. Checked: agent writes, hand edit, agent
+  reads and writes again, Undo asks.
+- **"Deny for this Chat" rewrote earlier steps** as denied (and "Allow…" showed denied ones as done). A finished
+  step now keeps its own result. Checked both ways.
+- **An edit could land on the wrong line** when the text to replace only matched with different whitespace and
+  matched more than once. Such an edit is refused with a request for more context.
+- **The message budget** is now checked in every chat, not only the open one (not checked in the app yet).
+- Smaller: a failed move to the trash no longer deletes for good; a file that cannot be read is no longer taken
+  for a new file; binary files are refused; paths like `a/./b` and `a/b` are one file.
+- Known and left for later: cost estimates for OpenAI, Gemini and OpenRouter count cached tokens at the full
+  price (an upper bound); hiding provider keys from commands is a guard against accidents, not a wall
+  (a command can still read the parent process's environment under `/proc`, and on Windows it does nothing);
+  `ai-features.workspaceFunctions.allowedExternalPaths` is still read from a trusted project's settings.
+
+## Day 3 (biomes and FRC): what was built and what was checked
+- **A biome is a folder of plain files**: `biomes/<id>/manifest.json` (name, icon, colour, how to detect a
+  project, tools for the agent, buttons, starter prompts, theme) and `agent.md` (what the agent is told).
+  The start script tells the backend where they are (`LOCKER_BIOMES_DIR`); they ship next to the app, outside
+  the archive. Three exist: General, FRC, Godot. A broken manifest is reported and skipped, never fatal.
+- **Biome bar** across the top (it takes the place of Theia's toolbar): the biome (click to switch), the folder,
+  the biome's buttons. Also: "Biomes" in the sidebar, biome cards on the start screen (pick one, then the
+  folder you open starts in it), and `Switch Biome…` in the command palette.
+- **Auto-detect.** A folder with a WPILib `build.gradle` or a `project.godot` gets a chip in the bar: "This looks
+  like an FRC project. Enter the FRC biome" (or ×). The choice is remembered per folder.
+  `locker.biomes.offerDetected` turns the chip off.
+- **Entering a biome** adds the biome's text to the agent's system prompt, attaches its tools, shows its
+  buttons and example requests, and switches to its theme ("Match theme to biome", on by default; a theme you
+  pick by hand stays until you enter a biome yourself).
+- **A project's own `.locker/locker-biome.json`** can name the biome and add notes for the agent. It only counts
+  in a folder you trust, the notes are marked as coming from the repository, and `~{…}` / `{{…}}` in them are
+  defused so they cannot attach tools or pull in variables. Checked with a file that tried both.
+- **FRC tools**, all reading what is on this computer, nothing from the network:
+  - `frc_project_info`: WPILib year, language, team number, vendor libraries, Commands v2 or v3, the JDK.
+  - `frc_wpilib_api`: looks classes and methods up in the source jars of the installed WPILib, so imports and
+    signatures are this season's (`org.wpilib…` in 2027), not what the model remembers.
+  - `frc_gradle_build`: `./gradlew build` with WPILib's JDK; asks before it runs; the step shows
+    "BUILD SUCCESSFUL" or the first errors.
+  - Build tools and buttons get an environment without the AI provider keys.
+- **Buttons** run in an ordinary terminal ("FRC: Build"): Build uses WPILib's JDK; Deploy asks first; neither
+  runs in a folder you have not trusted. Checked: Build prints `BUILD SUCCESSFUL`.
+- **End-of-day check** (Claude Haiku 5.5, a copy of `test/fixtures/robot-2027`): "add an arm subsystem with a PID
+  controller". The agent called `frc_project_info`, then `frc_wpilib_api` seven times (PIDController, the motor
+  package, `Subsystem.run`…) before writing anything, asked before each of two edits and before the build, and
+  `frc_gradle_build` came back `BUILD SUCCESSFUL`. The new file imports only `org.wpilib.*`; building it again
+  by hand passes. About $0.01.
+- Not Locker's doing but visible: the Java extension asks about Red Hat telemetry in a toast (to fix on day 5).
+- Unit tests: `yarn --cwd theia-extensions/locker-biomes test` (248 tests: manifests and detection, the backend
+  service, the FRC tools against the fixture, the Godot tools against the fixture and the installed Godot; one
+  slow real Gradle build is opt-in).
+
 ## Packages removed from the template's app, and why
 - `@theia/ai-chatgpt`, `@theia/ai-copilot`, `@theia/ai-claude-code`, `@theia/ai-codex`: subscription sign-ins.
   Out of the beta until each provider's terms are checked (plan §1). Anthropic does not allow third-party
@@ -106,7 +169,9 @@ Running log of what was checked while building, so nothing has to be rediscovere
 ## Defaults Locker sets (`applications/electron/package.json`)
 - `ai-features.AiEnable.enableAI: true` (Theia ships with AI off).
 - `ai-features.chat.defaultChatAgent: "Locker"` (Theia has no default agent, so a plain message had no one to answer it).
-- `ai-features.chat.toolConfirmation`: the read-only tools start as "always allow". Everything else asks.
+- `ai-features.chat.toolConfirmation`: the read-only tools start as "always allow", including the biome tools
+  that only look things up. Everything else asks.
+- `defaultTheme: "locker-midnight-lab"`.
 - `redhat.telemetry.enabled: false` for the bundled Java extension.
 
 ## Testing without touching the real desktop

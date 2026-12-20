@@ -19,11 +19,16 @@ You bring your own API key.
 - **Changes tab.** Every file the agent touched in a chat, as a diff, with Keep and Undo per file or for all.
 - **Chats are saved** on your computer and continue after a restart.
 - **Cost estimate** per chat in the status bar, and a budget per message (default $1) that pauses the agent.
+- **Biomes.** A biome gives the agent the knowledge, tools and buttons for one kind of project. Locker offers
+  the right one when it recognises the folder, and the bar at the top always shows which one you are in.
+  - **FRC**: the agent checks your project and looks classes up in *your installed* WPILib before it writes
+    code, then builds with WPILib's JDK. Build and Deploy buttons (Deploy always asks first).
+  - **Godot** and **General** are there too; the Godot tools are being finished.
 - **Everything a regular IDE has**: editor, terminal, search, git and extensions from [Open VSX](https://open-vsx.org),
   because Locker is built on [Eclipse Theia](https://theia-ide.org).
 
-Still to come before the beta: the biome picker with the FRC and Godot tools, themes with a custom theme
-editor, and a packaged AppImage.
+Still to come before the beta: the Godot biome end to end, themes with a custom theme editor, and a packaged
+AppImage.
 
 ## Bring your own key
 
@@ -63,7 +68,12 @@ Without sudo, `scripts/dev-env.sh` explains how to point the compiler at locally
 |---|---|
 | `applications/electron` | The desktop app: which extensions it bundles, its defaults, packaging |
 | `theia-extensions/locker-core` | The agent and its approvals, the Changes tab, the cost estimate, the layout, and AI provider keys |
+| `theia-extensions/locker-biomes` | The biome bar and picker, and the FRC and Godot tools the agent gets |
+| `theia-extensions/locker-themes` | The theme engine, the four built-in themes and the Themes page |
 | `theia-extensions/product` | Name, icons, start screen and About box |
+| `biomes` | One folder per biome: `manifest.json` and the text the agent is given |
+| `themes` | The built-in themes as `.lockertheme.json` files, as examples for your own |
+| `test/fixtures` | A small robot project and a small Godot game that the tests and checks run against |
 | `test/mocks` | A stand-in OpenRouter server for testing without a key |
 | `docs/notes.md` | A running log of what was checked while building |
 
