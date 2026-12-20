@@ -8,8 +8,7 @@
  * SPDX-License-Identifier: MIT
  ********************************************************************************/
 
-// Locker only ships a Linux build for now, so this hook only does the Linux part of the template's
-// after-pack step: wrap the executable in a small loader that passes --no-sandbox, which Electron
+// On Linux this hook does the template's after-pack step (Windows needs nothing here): wrap the executable in a small loader that passes --no-sandbox, which Electron
 // needs when it runs from an AppImage.
 
 const fs = require('fs');

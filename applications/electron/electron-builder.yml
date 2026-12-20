@@ -31,8 +31,7 @@ extraResources:
   - from: ../../biomes
     to: app/biomes
 
-# The beta only ships for Linux. Windows and macOS targets come back after the beta
-# (see the upstream theia-ide template for their configuration).
+# Linux (AppImage) and Windows (installer). Each is built on its own OS: see .github/workflows/release.yml.
 linux:
   icon: resources/icons/LinuxLauncherIcons
   category: Development
@@ -44,5 +43,23 @@ linux:
 
 appImage:
   artifactName: ${productName}-${version}-${arch}.${ext}
+
+win:
+  icon: resources/icons/WindowsLauncherIcon/locker.ico
+  target:
+    - nsis
+
+# A normal installer: per user (no admin rights needed), with a choice of folder and a Start menu entry.
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  installerIcon: resources/icons/WindowsLauncherIcon/locker.ico
+  uninstallerIcon: resources/icons/WindowsLauncherIcon/locker.ico
+  installerHeaderIcon: resources/icons/WindowsLauncherIcon/locker.ico
+  createDesktopShortcut: true
+  shortcutName: Locker
+  runAfterFinish: true
+  artifactName: ${productName}-Setup-${version}-${arch}.${ext}
 
 afterPack: ./scripts/after-pack.js
