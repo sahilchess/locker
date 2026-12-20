@@ -35,7 +35,7 @@ extraResources:
 linux:
   icon: resources/icons/LinuxLauncherIcons
   category: Development
-  executableName: locker
+  executableName: locker-ide
   mimeTypes:
     - inode/directory
   target:
@@ -51,7 +51,7 @@ snap:
   confinement: classic
   grade: devel
   summary: Agent-first AI IDE with biomes for FRC, Godot and general projects
-  artifactName: locker_${version}_${arch}.${ext}
+  artifactName: locker-ide_${version}_${arch}.${ext}
 
 win:
   icon: resources/icons/WindowsLauncherIcon/locker.ico
