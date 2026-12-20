@@ -1,0 +1,21 @@
+ERROR: deliberate crash for log capture
+   at: crash (core/core_bind.cpp:349)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://scripts/game_state.gd:21)
+
+================================================================
+handle_crash: Program crashed with signal 4
+Engine version: Godot Engine v4.7.2.stable.flathub (ed1daf0bf001b61586d9930840f2f1394092c079)
+Dumping the backtrace. Please include this when reporting the bug on: https://github.com/godotengine/godot/issues
+Load address: 5ff7e9173000
+
+[1] 727932743f40 (libc.so.6+41f40) - /usr/lib/x86_64-linux-gnu/libc.so.6(+0x41f40) [0x727932743f40]
+[2] 5ff7ee85c920 (main+56e9920) - /app/bin/godot-bin(+0x56e9920) [0x5ff7ee85c920]
+[15] 5ff7e9987765 (main+814765) - /app/bin/godot-bin(+0x814765) [0x5ff7e9987765]
+-- END OF C++ BACKTRACE --
+================================================================
+GDScript backtrace (most recent call first):
+    [0] _process (res://scripts/game_state.gd:21)
+-- END OF GDSCRIPT BACKTRACE --
+================================================================
+/app/bin/godot: line 4:     3 Aborted                    (core dumped) /app/bin/godot-bin "$@"

@@ -1,0 +1,36 @@
+ERROR: Attempt to open script 'res://scripts/gamestate.gd' resulted in error 'File not found'.
+   at: load_source_code (modules/gdscript/gdscript.cpp:1139)
+ERROR: Failed loading resource: res://scripts/gamestate.gd.
+   at: _load (core/io/resource_loader.cpp:317)
+ERROR: Failed to instantiate an autoload, can't load from path: res://scripts/gamestate.gd.
+   at: start (main/main.cpp:4533)
+ERROR: Attempt to open script 'res://scripts/gamestate.gd' resulted in error 'File not found'.
+   at: load_source_code (modules/gdscript/gdscript.cpp:1139)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://scripts/main.gd:0)
+ERROR: Failed to load script "res://scripts/main.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+ERROR: Cannot open file 'res://scenes/hero.tscn'.
+   at: load (scene/resources/resource_format_text.cpp:1442)
+ERROR: Failed loading resource: res://scenes/hero.tscn.
+   at: _load (core/io/resource_loader.cpp:317)
+ERROR: res://scenes/main.tscn:57 - Parse Error: [ext_resource] referenced non-existent resource at: res://scenes/hero.tscn.
+   at: _printerr (scene/resources/resource_format_text.cpp:41)
+WARNING: Node './Player' was modified from inside an instance, but it has vanished.
+     at: instantiate (scene/resources/packed_scene.cpp:312)
+ERROR: Node not found: "Player" (relative to "/root/Main").
+   at: get_node (scene/main/node.cpp:1975)
+   GDScript backtrace (most recent call first):
+       [0] @implicit_ready (res://scripts/main.gd:4)
+ERROR: Node not found: "Player" (relative to "/root/Main").
+   at: get_node (scene/main/node.cpp:1975)
+   GDScript backtrace (most recent call first):
+       [0] @implicit_ready (res://scripts/main.gd:6)
+SCRIPT ERROR: Invalid access to property or key 'position' on a base object of type 'null instance'.
+          at: @implicit_ready (res://scripts/main.gd:6)
+          GDScript backtrace (most recent call first):
+              [0] @implicit_ready (res://scripts/main.gd:6)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset' in base 'Nil'.
+          at: _ready (res://scripts/main.gd:10)
+          GDScript backtrace (most recent call first):
+              [0] _ready (res://scripts/main.gd:10)

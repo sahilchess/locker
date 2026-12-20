@@ -1,0 +1,19 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "rootDir": ".",
+        "outDir": "../../node_modules/.cache/locker-godot-test",
+        "composite": false,
+        "declaration": false,
+        "declarationMap": false,
+        "strict": true,
+        "noEmitOnError": true,
+        "lib": ["ES2023"],
+        "types": ["node"]
+    },
+    "include": [
+        "src/common/biome-tool.ts",
+        "src/node/godot",
+        "test/godot"
+    ]
+}

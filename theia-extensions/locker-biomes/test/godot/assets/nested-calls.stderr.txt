@@ -1,0 +1,10 @@
+SCRIPT ERROR: Out of bounds get index '5' (on base: 'Array')
+          at: _inner (res://scripts/game_state.gd:29)
+          GDScript backtrace (most recent call first):
+              [0] _inner (res://scripts/game_state.gd:29)
+              [1] _outer (res://scripts/game_state.gd:25)
+              [2] _ready (res://scripts/game_state.gd:20)
+SCRIPT ERROR: Assertion failed: coins should be 99
+          at: _ready (res://scripts/game_state.gd:21)
+          GDScript backtrace (most recent call first):
+              [0] _ready (res://scripts/game_state.gd:21)

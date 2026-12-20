@@ -1,0 +1,8 @@
+SCRIPT ERROR: Parse Error: Expected expression as the function argument.
+          at: GDScript::reload (res://scripts/player.gd:34)
+ERROR: Failed to load script "res://scripts/player.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Invalid access to property or key 'fell_out_of_level' on a base object of type 'CharacterBody2D'.
+          at: _ready (res://scripts/main.gd:12)
+          GDScript backtrace (most recent call first):
+              [0] _ready (res://scripts/main.gd:12)

@@ -1,0 +1,69 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+size = Vector2(1600, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ledge"]
+size = Vector2(200, 24)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_coin"]
+radius = 12.0
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="Sky" type="ColorRect" parent="."]
+z_index = -10
+offset_left = -800.0
+offset_top = -600.0
+offset_right = 1800.0
+offset_bottom = 1000.0
+mouse_filter = 2
+color = Color(0.53, 0.77, 0.93, 1)
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(480, 500)
+
+[node name="Visual" type="Polygon2D" parent="Ground"]
+color = Color(0.29, 0.55, 0.27, 1)
+polygon = PackedVector2Array(-800, -20, 800, -20, 800, 20, -800, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("RectangleShape2D_ground")
+
+[node name="Ledge" type="StaticBody2D" parent="." groups=["platforms"]]
+position = Vector2(620, 380)
+
+[node name="Visual" type="Polygon2D" parent="Ledge"]
+color = Color(0.5, 0.36, 0.22, 1)
+polygon = PackedVector2Array(-100, -12, 100, -12, 100, 12, -100, 12)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ledge"]
+shape = SubResource("RectangleShape2D_ledge")
+
+[node name="Coin" type="Area2D" parent="."]
+position = Vector2(620, 330)
+
+[node name="Visual" type="Polygon2D" parent="Coin"]
+color = Color(0.98, 0.84, 0.2, 1)
+polygon = PackedVector2Array(0, -12, 9, -8, 12, 0, 9, 8, 0, 12, -9, 8, -12, 0, -9, -8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Coin"]
+shape = SubResource("CircleShape2D_coin")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(200, 440)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="ScoreLabel" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 216.0
+offset_bottom = 40.0
+text = "Coins: 0"
+
+[connection signal="body_entered" from="Coin" to="." method="_on_coin_body_entered"]

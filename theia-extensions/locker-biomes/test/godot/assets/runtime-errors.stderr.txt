@@ -1,0 +1,29 @@
+WARNING: custom warning from _ready
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ready (res://scripts/player.gd:48)
+ERROR: custom error from _ready
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://scripts/player.gd:49)
+printerr line
+ERROR: Node not found: "DoesNotExist" (relative to "/root/Main/Player").
+   at: get_node (scene/main/node.cpp:1975)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://scripts/player.gd:51)
+SCRIPT ERROR: Invalid call. Nonexistent function 'no_such_method (via call)' in base 'CharacterBody2D (player.gd)'.
+          at: _ready (res://scripts/player.gd:52)
+          GDScript backtrace (most recent call first):
+              [0] _ready (res://scripts/player.gd:52)
+SCRIPT ERROR: Cannot call method 'queue_free' on a null value.
+          at: _process (res://scripts/player.gd:44)
+          GDScript backtrace (most recent call first):
+              [0] _process (res://scripts/player.gd:44)
+SCRIPT ERROR: Cannot call method 'queue_free' on a null value.
+          at: _process (res://scripts/player.gd:44)
+          GDScript backtrace (most recent call first):
+              [0] _process (res://scripts/player.gd:44)
+SCRIPT ERROR: Cannot call method 'queue_free' on a null value.
+          at: _process (res://scripts/player.gd:44)
+          GDScript backtrace (most recent call first):
+              [0] _process (res://scripts/player.gd:44)

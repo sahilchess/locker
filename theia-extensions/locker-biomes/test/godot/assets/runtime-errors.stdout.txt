@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+hello from player 0
+hello from player 1
+hello from player 2
