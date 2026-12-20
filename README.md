@@ -11,16 +11,39 @@ You bring your own API key.
 
 ## Install
 
-1. Download `Locker-0.0.1-beta-x86_64.AppImage` from the
-   [releases page](https://github.com/sahilchess/locker/releases).
-2. Make it runnable and start it:
+Locker is a single file for Linux (an AppImage). Nothing to unpack, no installer.
 
-   ```sh
-   chmod +x Locker-0.0.1-beta-x86_64.AppImage
-   ./Locker-0.0.1-beta-x86_64.AppImage
-   ```
+**Download it**
 
-3. Click **Add a key** on the start screen and paste an API key (see [Bring your own key](#bring-your-own-key)).
+1. Open the [releases page](https://github.com/sahilchess/locker/releases) and find **v0.0.1-beta** (the newest
+   release is at the top).
+2. Under **Assets**, click `Locker-0.0.1-beta-x86_64.AppImage` (about 450 MB). Ignore the "Source code" files;
+   those are only for building it yourself.
+
+Or download it from a terminal:
+
+```sh
+curl -LO https://github.com/sahilchess/locker/releases/download/v0.0.1-beta/Locker-0.0.1-beta-x86_64.AppImage
+```
+
+**Run it**
+
+```sh
+cd ~/Downloads        # or wherever the file landed
+chmod +x Locker-0.0.1-beta-x86_64.AppImage
+./Locker-0.0.1-beta-x86_64.AppImage
+```
+
+In a file manager you can instead right-click the file, open **Properties**, tick **Allow executing file as
+program** (or **Executable as Program**), and double-click it.
+
+**Start using it**
+
+1. On the start screen, click **Add a key** and paste an API key from Anthropic, OpenRouter, OpenAI or Google
+   (see [Bring your own key](#bring-your-own-key)). Press **Test** to check it.
+2. Click **Open folder** and pick a project, or pick a biome card (General, FRC, Godot) to open a folder in it.
+3. Type what you want in the chat. The agent reads your project on its own and asks before it changes a file or
+   runs a command.
 
 Good to know:
 
