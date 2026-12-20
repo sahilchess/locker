@@ -19,13 +19,15 @@ function readPluginCopyMetadata(metadataPath) {
 }
 
 /**
- * Writes the plugin copy metadata file with version and timestamp.
+ * Writes the plugin copy metadata file with version, plugin names and timestamp.
  * @param metadataPath - Path to the metadata file
  * @param version - Current version
+ * @param plugins - Names of the bundled plugin folders that were copied
  */
-function writePluginCopyMetadata(metadataPath, version) {
+function writePluginCopyMetadata(metadataPath, version, plugins) {
     const metadata = {
         version: version,
+        plugins: plugins,
         copiedAt: new Date().toISOString()
     };
     fs.writeFileSync(metadataPath, JSON.stringify(metadata, undefined, 2));
@@ -49,11 +51,23 @@ function copyBundledPlugins(bundledPluginsDir, userPluginsDir, currentVersion) {
     // Check if built-in plugins need to be copied
     const metadata = readPluginCopyMetadata(metadataFile);
     let shouldCopy = false;
+    // Two builds can carry the same version number and different plugins (a beta that is built again),
+    // so the names of the bundled plugins count as well as the version.
+    let bundledNames = [];
+    try {
+        bundledNames = fs.readdirSync(bundledPluginsDir).sort();
+    } catch (err) {
+        console.error('Could not read the bundled plugins:', err.message);
+        return false;
+    }
 
     if (!metadata) {
         shouldCopy = true;
     } else if (metadata.version !== currentVersion) {
         console.log(`Locker updated from ${metadata.version} to ${currentVersion}. Updating built-in plugins...`);
+        shouldCopy = true;
+    } else if (JSON.stringify(metadata.plugins) !== JSON.stringify(bundledNames)) {
+        console.log('This build of Locker bundles different plugins. Updating built-in plugins...');
         shouldCopy = true;
     }
 
@@ -74,7 +88,7 @@ function copyBundledPlugins(bundledPluginsDir, userPluginsDir, currentVersion) {
             const destPath = path.join(userPluginsDir, entry.name);
             fs.cpSync(srcPath, destPath, { recursive: true });
         }
-        writePluginCopyMetadata(metadataFile, currentVersion);
+        writePluginCopyMetadata(metadataFile, currentVersion, bundledNames);
         console.log(`Bundled plugins copied successfully to ${userPluginsDir}.`);
     } catch (err) {
         console.error('Failed to copy bundled plugins:', err.message);
