@@ -1,0 +1,30 @@
+/home/student/robot-2027/src/main/java/first/robot/Robot.java:9: error: package edu.wpi.first.math.controller does not exist
+import edu.wpi.first.math.controller.PIDController;
+                                    ^
+/home/student/robot-2027/src/main/java/first/robot/Robot.java:22: error: cannot find symbol
+  private final PIDController armController = new PIDController(1.0, 0.0, 0.0);
+                ^
+  symbol:   class PIDController
+  location: class Robot
+2 errors
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  /home/student/robot-2027/src/main/java/first/robot/Robot.java:22: error: cannot find symbol
+    private final PIDController armController = new PIDController(1.0, 0.0, 0.0);
+                  ^
+    symbol:   class PIDController
+    location: class Robot
+  /home/student/robot-2027/src/main/java/first/robot/Robot.java:9: error: package edu.wpi.first.math.controller does not exist
+  import edu.wpi.first.math.controller.PIDController;
+                                      ^
+  2 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 21s

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="first.robot.ArmMathTest" tests="3" skipped="0" failures="2" errors="0" timestamp="2026-12-19T22:22:48.921Z" hostname="localhost" time="0.134">
+  <properties/>
+  <testcase name="throwsWhenNotZeroed()" classname="first.robot.ArmMathTest" time="0.067">
+    <failure message="java.lang.IllegalStateException: arm not zeroed" type="java.lang.IllegalStateException">java.lang.IllegalStateException: arm not zeroed
+	at first.robot.ArmMathTest.throwsWhenNotZeroed(ArmMathTest.java:20)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="wrapsAngle()" classname="first.robot.ArmMathTest" time="0.016">
+    <failure message="org.opentest4j.AssertionFailedError: expected: &lt;90.0&gt; but was: &lt;91.0&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: expected: &lt;90.0&gt; but was: &lt;91.0&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:86)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:81)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1014)
+	at first.robot.ArmMathTest.wrapsAngle(ArmMathTest.java:15)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="addsCorrectly()" classname="first.robot.ArmMathTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
