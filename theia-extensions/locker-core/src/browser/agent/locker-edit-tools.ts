@@ -8,9 +8,9 @@
  ********************************************************************************/
 
 import { assertChatContext } from '@theia/ai-chat/lib/common';
-import { ToolProvider, ToolRequest } from '@theia/ai-core';
+import { AutoActionResult, ToolProvider, ToolRequest } from '@theia/ai-core';
 import { inject, injectable } from '@theia/core/shared/inversify';
-import { LOCKER_EDIT_FILE_TOOL_ID, LOCKER_WRITE_FILE_TOOL_ID } from '../../common/edit-plan.js';
+import { LOCKER_EDIT_FILE_TOOL_ID, LOCKER_WRITE_FILE_TOOL_ID, unreadableEditCall } from '../../common/edit-plan.js';
 import { readArgument } from '../../common/tool-labels.js';
 import { LockerFileEdits } from './locker-file-edits.js';
 
@@ -28,6 +28,14 @@ const pathLabel = (args: string): { label: string; hasMore: boolean } | undefine
 };
 
 /** Creates a file or replaces all of one. */
+/**
+ * A call whose arguments cannot be read has nothing in it to approve. It goes straight to the handler, which
+ * reads the arguments the same way, writes nothing and tells the model what was wrong with them. Every call
+ * that can be read is left to the user's approval setting.
+ */
+const skipApprovalWhenUnreadable = (toolId: string) => (args: string): AutoActionResult | undefined =>
+    unreadableEditCall(toolId, args) === undefined ? undefined : { action: 'allow' };
+
 @injectable()
 export class LockerWriteFileTool implements ToolProvider {
 
@@ -55,6 +63,7 @@ export class LockerWriteFileTool implements ToolProvider {
                 assertChatContext(ctx);
                 return this.edits.run(LOCKER_WRITE_FILE_TOOL_ID, args, ctx);
             },
+            checkAutoAction: skipApprovalWhenUnreadable(LOCKER_WRITE_FILE_TOOL_ID),
             getArgumentsShortLabel: pathLabel
         };
     }
@@ -101,6 +110,7 @@ export class LockerEditFileTool implements ToolProvider {
                 assertChatContext(ctx);
                 return this.edits.run(LOCKER_EDIT_FILE_TOOL_ID, args, ctx);
             },
+            checkAutoAction: skipApprovalWhenUnreadable(LOCKER_EDIT_FILE_TOOL_ID),
             getArgumentsShortLabel: pathLabel
         };
     }

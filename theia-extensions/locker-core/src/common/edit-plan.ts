@@ -123,6 +123,19 @@ export function parseEditFileArguments(argString: string | undefined): Parsed<Ed
     return { ok: true, value: { path, edits } };
 }
 
+/**
+ * Why a call to an edit tool cannot work whatever is in the project: its arguments cannot be read. `undefined`
+ * when they can (the file may still say no later). Asking the user to approve such a call would be asking
+ * them to approve nothing, so it can go straight to its handler, which reads the arguments the same way,
+ * writes nothing and tells the model what was wrong.
+ */
+export function unreadableEditCall(toolName: string | undefined, argString: string | undefined): string | undefined {
+    const parsed = toolName === LOCKER_WRITE_FILE_TOOL_ID ? parseWriteFileArguments(argString)
+        : toolName === LOCKER_EDIT_FILE_TOOL_ID ? parseEditFileArguments(argString)
+            : undefined;
+    return parsed && !parsed.ok ? parsed.error : undefined;
+}
+
 /** Works out what writing `args.content` would do. `existing` is `undefined` when there is no such file yet. */
 export function planWrite(existing: string | undefined, args: WriteFileArguments): EditPlan {
     if (args.content.length > MAX_WRITE_CHARACTERS) {

@@ -11,7 +11,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ContentReplacerV2Impl } from '@theia/core/lib/common/content-replacer-v2-impl.js';
 import {
-    isEditTool, isText, looseLineMatches, MAX_WRITE_CHARACTERS, parseEditFileArguments, parseWriteFileArguments, planEdit, planWrite, TextReplacer
+    isEditTool, isText, looseLineMatches, MAX_WRITE_CHARACTERS, parseEditFileArguments, parseWriteFileArguments, planEdit, planWrite, TextReplacer,
+    unreadableEditCall
 } from './edit-plan.js';
 
 /** The replacer the app uses. It settles for a looser match when the exact text is not in the file. */
@@ -208,4 +209,22 @@ test('a file that is not text is not edited or overwritten', () => {
     assert.match(write.ok ? '' : write.error, /not a text file/);
     // A new file can have any content.
     assert.equal(planWrite(undefined, { path: 'new.txt', content: 'text' }).ok, true);
+});
+
+test('a call whose arguments cannot be read is known before anyone is asked to approve it', () => {
+    // What a small model really sent: the list of edits as text that is not JSON.
+    const broken = JSON.stringify({ path: 'game/player.gd', edits: '[{"oldText": "a", "newText": ' });
+    assert.equal(unreadableEditCall('locker_editFile', broken), '"edits" must be a list of { "oldText", "newText" } objects.');
+    assert.equal(unreadableEditCall('locker_editFile', JSON.stringify({ path: 'a.ts' })), 'Missing "edits": a list of { "oldText", "newText" } objects.');
+    assert.equal(unreadableEditCall('locker_writeFile', JSON.stringify({ path: 'a.ts' })), 'Missing "content": the full text of the file.');
+    assert.ok(unreadableEditCall('locker_writeFile', '{"path": "a.ts", "content": "half'));
+    assert.ok(unreadableEditCall('locker_editFile', undefined));
+});
+
+test('a call that can be read is never waved through, even when it will not match the file', () => {
+    assert.equal(unreadableEditCall('locker_editFile', JSON.stringify({ path: 'a.ts', edits: [{ oldText: 'not in the file', newText: 'b' }] })), undefined);
+    assert.equal(unreadableEditCall('locker_writeFile', JSON.stringify({ path: 'a.ts', content: '' })), undefined);
+    // Only the two edit tools are judged here.
+    assert.equal(unreadableEditCall('shellExecute', 'not json'), undefined);
+    assert.equal(unreadableEditCall(undefined, 'not json'), undefined);
 });
