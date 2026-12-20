@@ -28,8 +28,25 @@
         "preferences": {
           "toolbar.showToolbar": true,
           "ai-features.AiEnable.enableAI": true,
-          "ai-features.chat.defaultChatAgent": "Coder",
-          "redhat.telemetry.enabled": false
+          "ai-features.chat.defaultChatAgent": "Locker",
+          "redhat.telemetry.enabled": false,
+          "ai-features.chat.toolConfirmation": {
+            "getFileContent": "always_allow",
+            "getWorkspaceFileList": "always_allow",
+            "getWorkspaceDirectoryStructure": "always_allow",
+            "getFileDiagnostics": "always_allow",
+            "findFilesByPattern": "always_allow",
+            "searchInWorkspace": "always_allow",
+            "getProposedFileState": "always_allow",
+            "listTasks": "always_allow",
+            "listLaunchConfigurations": "always_allow",
+            "listSkills": "always_allow",
+            "getSkillFileContent": "always_allow",
+            "context_addFile": "always_allow",
+            "context_ListChatContext": "always_allow",
+            "context_ResolveChatContext": "always_allow",
+            "todoWrite": "always_allow"
+          }
         },
         "electron": {
           "appUserModelId": "io.github.sahilchess.locker",

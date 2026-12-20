@@ -10,18 +10,29 @@
 import '../../src/browser/style/index.css';
 
 import { AnthropicFrontendApplicationContribution } from '@theia/ai-anthropic/lib/browser/anthropic-frontend-application-contribution';
+import { ChatAgent } from '@theia/ai-chat/lib/common';
+import { ChatResponsePartRenderer } from '@theia/ai-chat-ui/lib/browser/chat-response-part-renderer';
+import { Agent } from '@theia/ai-core/lib/common';
+import { bindToolProvider } from '@theia/ai-core/lib/common/tool-invocation-registry';
+import { ShellExecutionServer, shellExecutionPath } from '@theia/ai-terminal/lib/common/shell-execution-server';
 import { GoogleFrontendApplicationContribution } from '@theia/ai-google/lib/browser/google-frontend-application-contribution';
 import { ChatWelcomeMessageProvider } from '@theia/ai-chat-ui/lib/browser/chat-tree-view';
 import { AISessionsWidget } from '@theia/ai-ide/lib/browser/ai-sessions-widget';
 import { ChatSessionsWelcomeMessageProvider } from '@theia/ai-ide/lib/browser/chat-sessions-welcome-message-provider';
 import { OpenAiFrontendApplicationContribution } from '@theia/ai-openai/lib/browser/openai-frontend-application-contribution';
-import { bindContributionProvider, PreferenceContribution } from '@theia/core';
+import { bindContributionProvider, PreferenceContribution, PreferenceService } from '@theia/core';
 import {
     bindViewContribution, FrontendApplicationContribution, RemoteConnectionProvider, ServiceConnectionProvider, WidgetFactory
 } from '@theia/core/lib/browser';
 import { PerspectiveContribution } from '@theia/core/lib/browser/perspective-service';
 import { ContainerModule, interfaces } from '@theia/core/shared/inversify';
 import { LOCKER_PROVIDER_SERVICE_PATH, LockerProviderService } from '../common/provider-protocol.js';
+import { LockerAgent, LockerAgentPreferenceSchema, LockerAgentPromptContribution } from './agent/locker-agent.js';
+import { LockerEditFileTool, LockerWriteFileTool } from './agent/locker-edit-tools.js';
+import { LockerFileEdits } from './agent/locker-file-edits.js';
+import { LockerShellGuard } from './agent/locker-shell-guard.js';
+import { LockerToolLabels } from './agent/locker-tool-labels.js';
+import { LockerToolCallRenderer } from './agent/locker-tool-renderer.js';
 import { LockerChatWelcomeMessageProvider } from './chat/locker-chat-welcome.js';
 import {
     LockerAiSettingsSidebarLink, LockerLayoutContribution, LockerPerspectiveContribution, LockerSettingsSidebarLink
@@ -73,6 +84,32 @@ export default new ContainerModule((bind, _unbind, isBound, rebind) => {
         rebind(AISessionsWidget).to(LockerSidebarWidget);
     } else {
         console.warn('Locker: the AI sessions view is not part of this application, so there is no Locker sidebar.');
+    }
+
+    // --- the agent ---------------------------------------------------------------------------------
+    bind(LockerAgent).toSelf().inSingletonScope();
+    bind(Agent).toService(LockerAgent);
+    bind(ChatAgent).toService(LockerAgent);
+    bind(LockerAgentPromptContribution).toSelf().inSingletonScope();
+    bind(FrontendApplicationContribution).toService(LockerAgentPromptContribution);
+    bind(PreferenceContribution).toConstantValue({ schema: LockerAgentPreferenceSchema });
+
+    bind(LockerFileEdits).toSelf().inSingletonScope();
+    bindToolProvider(LockerWriteFileTool, bind);
+    bindToolProvider(LockerEditFileTool, bind);
+
+    // The activity timeline in plain words, and the diff to approve before an edit is written.
+    bind(LockerToolLabels).toSelf().inSingletonScope();
+    bind(ChatResponsePartRenderer).to(LockerToolCallRenderer).inSingletonScope();
+
+    // Commands the agent runs do not get the AI provider keys from the environment.
+    if (isBound(ShellExecutionServer)) {
+        rebind(ShellExecutionServer).toDynamicValue(ctx => {
+            const remote = ctx.container.get<ServiceConnectionProvider>(RemoteConnectionProvider).createProxy<ShellExecutionServer>(shellExecutionPath);
+            return new LockerShellGuard(remote, ctx.container.get(PreferenceService));
+        }).inSingletonScope();
+    } else {
+        console.warn('Locker: the shell tool is not part of this application, so the agent cannot run commands.');
     }
 
     // --- chat --------------------------------------------------------------------------------------
