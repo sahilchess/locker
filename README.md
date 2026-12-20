@@ -12,13 +12,18 @@ You bring your own API key.
 - **Agent-first layout.** Chats on the left, the conversation in the middle, your project's files on the right.
 - **Providers & keys.** Anthropic (Claude), OpenRouter, OpenAI and Google Gemini, each with a Test button.
   Keys are stored in your system keychain, never in a settings file.
-- **Chat with streaming answers**, a model picker, and a default-model setting. The coding agent can read
-  your project and asks before it runs a tool.
+- **An agent that asks first.** It reads your project on its own, and shows you the diff before it changes a
+  file and the command before it runs one. Allow once, for the chat, or always.
+- **You can see what it is doing.** Each step is one plain line ("Read src/main.py", "Edited README.md +3 −1"),
+  with the model's thinking above the answer when the model shares it, and a Stop button.
+- **Changes tab.** Every file the agent touched in a chat, as a diff, with Keep and Undo per file or for all.
+- **Chats are saved** on your computer and continue after a restart.
+- **Cost estimate** per chat in the status bar, and a budget per message (default $1) that pauses the agent.
 - **Everything a regular IDE has**: editor, terminal, search, git and extensions from [Open VSX](https://open-vsx.org),
   because Locker is built on [Eclipse Theia](https://theia-ide.org).
 
 Still to come before the beta: the biome picker with the FRC and Godot tools, themes with a custom theme
-editor, a Changes view for the agent's edits, and a packaged AppImage.
+editor, and a packaged AppImage.
 
 ## Bring your own key
 
@@ -57,7 +62,7 @@ Without sudo, `scripts/dev-env.sh` explains how to point the compiler at locally
 | Path | What it is |
 |---|---|
 | `applications/electron` | The desktop app: which extensions it bundles, its defaults, packaging |
-| `theia-extensions/locker-core` | The layout, the sidebar, and AI provider keys |
+| `theia-extensions/locker-core` | The agent and its approvals, the Changes tab, the cost estimate, the layout, and AI provider keys |
 | `theia-extensions/product` | Name, icons, start screen and About box |
 | `test/mocks` | A stand-in OpenRouter server for testing without a key |
 | `docs/notes.md` | A running log of what was checked while building |

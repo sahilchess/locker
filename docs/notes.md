@@ -39,6 +39,55 @@ Running log of what was checked while building, so nothing has to be rediscovere
 - **NOT checked yet: a real OpenRouter key.** Nobody has typed one in. Needs the user's key.
 - Keys never showed up in the settings file or the log in any of these runs (grep).
 
+## Day 2 (the agent): what was built and what was checked
+- **The agent.** A chat agent of Locker's own (id `Locker`, the default agent) with its own system prompt. It
+  reads and searches with Theia AI's workspace tools, edits with two tools of Locker's own
+  (`locker_writeFile`, `locker_editFile`), runs commands with Theia AI's shell tool, and keeps a to-do list.
+  Checked: the prompt that reaches the model has no unresolved placeholders and carries 9 tools.
+- **Approvals.** An edit shows its diff *before* anything is written, with Allow / Deny. The arrow next to Allow
+  offers "Allow for this Chat" and "Always Allow"; a lasting answer covers both edit tools. Commands always ask.
+  Read-only tools (read, list, search, diagnostics, the to-do list) are allowed from the start, so a chat is not
+  a wall of cards. Checked with a real model: ask for an edit, see the diff, Allow, the file changes; Deny
+  leaves it alone; Stop while a card waits writes nothing and the step reads "Stopped: …", also after a restart.
+  - The arrow menu is a native menu, which the headless test cannot click. The code path behind
+    "Allow for this Chat" was run directly (three edits waiting, all three went through); the menu itself
+    still needs one click on a real desktop.
+- **Activity timeline.** Every tool call is one plain line ("Read src/greet.js", "Edited README.md +1 −5",
+  "Ran npm test"), and an edit opens into its diff. Labels come from `common/tool-labels.ts`; biomes add their own.
+- **Thinking.** Models that report their reasoning get a collapsed "Thinking" block above the answer. Checked
+  with Claude Haiku 5.5: the reasoning selector next to the model picker starts on "Auto" and the block holds
+  the model's summary. Nothing Locker-specific here; this is Theia AI's reasoning setting left at its default.
+- **Changes tab** (right side). Every file the agent changed in the open chat, with +/− counts, the diff inline
+  or as a full diff editor, and Keep / Undo per file plus Keep all / Undo all. Checked:
+  - Undo puts back the text from before the chat first touched the file, also after several edits to it, and
+    also when that text was empty. A file the agent created goes to the trash, and folders the agent had to
+    make for it are removed when they are empty (a folder with anything else in it is left alone).
+  - A file changed by hand after the agent's edit says so and asks before Undo throws those changes away.
+  - Kept and undone entries stay gone after a restart; the rest of the list comes back with the chat.
+  - Theia AI's own change box above the chat input is hidden, so there is one place for this, not two.
+- **Chats are saved** by Theia AI under `~/.locker/workspace-metadata/<workspace>/chatSessions`. Checked: after
+  a full restart the old chat is in the list under "Restored", opens with its timeline, and continues
+  (read, approve an edit, approve `npm test`, summary).
+- **Cost estimate** in the status bar ("≈ $0.04 this chat"; hover for tokens and where the prices come from).
+  Token counts come from the provider's own usage numbers for every model call of a message; prices are a
+  table in `common/cost/prices.ts` (checked 2026-12-19) or, for OpenRouter models, the prices OpenRouter lists.
+  Checked: one message with four model calls came to $0.00213788, the same as working it out by hand from the
+  usage numbers. Per-message totals are stored locally so an old chat keeps its number.
+  - **Message budget** (`locker.agent.messageBudget`, default $1, 0 = off): when one message's estimate passes
+    it, the agent pauses and says so in the chat. Checked with a tiny budget: paused after two steps, one notice.
+  - Limits: the short call that names a chat is not counted. OpenAI-compatible providers and Gemini report no
+    cache breakdown, so their estimates run high; Gemini's thinking tokens are probably not counted, which runs
+    low. The number is an estimate and the UI always says so.
+- **Provider keys and commands.** Commands the agent runs get an environment without `ANTHROPIC_API_KEY`,
+  `OPENAI_API_KEY`, `GOOGLE_API_KEY`, `GEMINI_API_KEY` and `OPENROUTER_API_KEY`
+  (`locker.agent.commandsSeeProviderKeys`, off by default, turns that off for people whose scripts need them).
+- **Mock OpenRouter** now also answers `write file <path> with <text>` with an edit tool call, so the approval
+  and Changes flows can be tested without spending anything. Checked on a fresh profile: key saved, models
+  registered and still there after a restart, tool call and answer, cost from the mock's listed prices.
+  OpenRouter sends usage numbers without being asked (their `usage.include` flag is deprecated), so no
+  request setting is needed.
+- Unit tests: `yarn --cwd theia-extensions/locker-core test` (plain `node --test`, no browser).
+
 ## Packages removed from the template's app, and why
 - `@theia/ai-chatgpt`, `@theia/ai-copilot`, `@theia/ai-claude-code`, `@theia/ai-codex`: subscription sign-ins.
   Out of the beta until each provider's terms are checked (plan §1). Anthropic does not allow third-party
@@ -56,7 +105,8 @@ Running log of what was checked while building, so nothing has to be rediscovere
 
 ## Defaults Locker sets (`applications/electron/package.json`)
 - `ai-features.AiEnable.enableAI: true` (Theia ships with AI off).
-- `ai-features.chat.defaultChatAgent: "Coder"` (Theia has no default agent, so a plain message had no one to answer it).
+- `ai-features.chat.defaultChatAgent: "Locker"` (Theia has no default agent, so a plain message had no one to answer it).
+- `ai-features.chat.toolConfirmation`: the read-only tools start as "always allow". Everything else asks.
 - `redhat.telemetry.enabled: false` for the bundled Java extension.
 
 ## Testing without touching the real desktop
@@ -78,3 +128,11 @@ Running log of what was checked while building, so nothing has to be rediscovere
 - The Providers & keys tab is not restored after a restart (the chat is).
 - OpenRouter models are registered even when the key was rejected; the error then only shows in the chat.
 - The bundled Java extensions add about 470 MB and show their own "Create Java Project" hints in every project.
+- "Allow for this Chat" is forgotten when the app restarts (Theia keeps it in memory only).
+- The chat input still says "Ask a question", and "Manage models…" in the model picker opens Theia's AI
+  configuration instead of Locker's Providers page.
+- The notice about using a key from the environment can come back after "Stop using it".
+- The Outline view sits in the right panel next to Files and Changes.
+- Cost: count the chat-naming call, use OpenRouter's own `cost` field, and read cached-token details from
+  OpenAI-compatible providers. Price table dates to look at again: 2027-01-12 (Gemini cache writes),
+  2027-01-22 (Claude Opus 4.5 retires), 2027-05-07 (gemini-3.1-flash-lite).
