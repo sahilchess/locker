@@ -37,6 +37,8 @@ import { LockerChangesContribution } from './changes/locker-changes-contribution
 import { LockerChangesWidget } from './changes/locker-changes-widget.js';
 import { LockerChanges } from './changes/locker-changes.js';
 import { LockerChatWelcomeMessageProvider } from './chat/locker-chat-welcome.js';
+import { LockerChatCostService } from './cost/locker-chat-cost.js';
+import { LockerCostStatusContribution } from './cost/locker-cost-status.js';
 import {
     LockerAiSettingsSidebarLink, LockerLayoutContribution, LockerPerspectiveContribution, LockerSettingsSidebarLink
 } from './layout/locker-layout.js';
@@ -123,6 +125,11 @@ export default new ContainerModule((bind, _unbind, isBound, rebind) => {
         createWidget: () => ctx.container.get(LockerChangesWidget)
     })).inSingletonScope();
     bindViewContribution(bind, LockerChangesContribution);
+
+    // --- the cost meter ----------------------------------------------------------------------------
+    bind(LockerChatCostService).toSelf().inSingletonScope();
+    bind(LockerCostStatusContribution).toSelf().inSingletonScope();
+    bind(FrontendApplicationContribution).toService(LockerCostStatusContribution);
 
     // --- chat --------------------------------------------------------------------------------------
     // An empty chat shows Locker's texts instead of the framework's. The welcome providers are bound without
