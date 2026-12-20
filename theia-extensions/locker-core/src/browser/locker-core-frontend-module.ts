@@ -33,6 +33,9 @@ import { LockerFileEdits } from './agent/locker-file-edits.js';
 import { LockerShellGuard } from './agent/locker-shell-guard.js';
 import { LockerToolLabels } from './agent/locker-tool-labels.js';
 import { LockerToolCallRenderer } from './agent/locker-tool-renderer.js';
+import { LockerChangesContribution } from './changes/locker-changes-contribution.js';
+import { LockerChangesWidget } from './changes/locker-changes-widget.js';
+import { LockerChanges } from './changes/locker-changes.js';
 import { LockerChatWelcomeMessageProvider } from './chat/locker-chat-welcome.js';
 import {
     LockerAiSettingsSidebarLink, LockerLayoutContribution, LockerPerspectiveContribution, LockerSettingsSidebarLink
@@ -111,6 +114,15 @@ export default new ContainerModule((bind, _unbind, isBound, rebind) => {
     } else {
         console.warn('Locker: the shell tool is not part of this application, so the agent cannot run commands.');
     }
+
+    // --- the Changes tab ---------------------------------------------------------------------------
+    bind(LockerChanges).toSelf().inSingletonScope();
+    bind(LockerChangesWidget).toSelf();
+    bind(WidgetFactory).toDynamicValue(ctx => ({
+        id: LockerChangesWidget.ID,
+        createWidget: () => ctx.container.get(LockerChangesWidget)
+    })).inSingletonScope();
+    bindViewContribution(bind, LockerChangesContribution);
 
     // --- chat --------------------------------------------------------------------------------------
     // An empty chat shows Locker's texts instead of the framework's. The welcome providers are bound without

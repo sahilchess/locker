@@ -19,6 +19,7 @@ import { EXPLORER_VIEW_CONTAINER_ID } from '@theia/navigator/lib/browser';
 import { SCM_VIEW_CONTAINER_ID } from '@theia/scm/lib/browser/scm-contribution';
 import { WorkspaceService } from '@theia/workspace/lib/browser';
 import { LOCKER_NAME } from '../../common/locker.js';
+import { LOCKER_CHANGES_WIDGET_ID } from '../changes/locker-changes-widget.js';
 import { LockerSidebarLink } from './locker-sidebar-link.js';
 
 export const LOCKER_PERSPECTIVE_ID = 'locker';
@@ -49,11 +50,12 @@ export class LockerPerspectiveContribution implements PerspectiveContribution {
         service.registerPerspective({
             id: LOCKER_PERSPECTIVE_ID,
             label: LOCKER_NAME,
-            // Views are revealed in this order, so the last one of an area ends up in front: Files, not Changes.
+            // Views are revealed in this order, so the last one of an area ends up in front: the files.
             viewPlacements: new Map<string, ApplicationShell.Area>([
                 [ChatViewWidget.ID, 'main'],
                 [AISessionsWidget.ID, 'left'],
                 [SCM_VIEW_CONTAINER_ID, 'right'],
+                [LOCKER_CHANGES_WIDGET_ID, 'right'],
                 [EXPLORER_VIEW_CONTAINER_ID, 'right']
             ]),
             // No primary views: activating one waits up to two seconds for it to take the focus, which a

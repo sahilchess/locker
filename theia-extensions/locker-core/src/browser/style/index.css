@@ -656,3 +656,211 @@ div.locker-step,
     justify-content: flex-end;
     gap: 8px;
 }
+
+/* ------------------------------------------------------------------------------------------------
+ * The Changes tab
+ * ---------------------------------------------------------------------------------------------- */
+
+/* Locker lists the chat's changes in the Changes tab, so the box above the chat input is not shown as well. */
+.theia-ChatInput .theia-ChatInput-ChangeSet-Box {
+    display: none;
+}
+
+.locker-changes {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: auto;
+    outline: none;
+    color: var(--theia-foreground);
+    font-size: var(--theia-ui-font-size1);
+}
+
+.locker-changes-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 32px 20px;
+    text-align: center;
+    color: var(--theia-descriptionForeground);
+}
+
+.locker-changes-empty-icon.codicon {
+    font-size: 32px;
+    opacity: 0.6;
+}
+
+.locker-changes-empty-title {
+    color: var(--theia-foreground);
+    font-weight: 600;
+}
+
+.locker-changes-empty-text {
+    max-width: 260px;
+    line-height: 1.5;
+}
+
+.locker-changes-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--theia-sideBarSectionHeader-border, var(--theia-widget-border));
+    background: var(--theia-sideBar-background);
+}
+
+.locker-changes-summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.locker-changes-all {
+    display: flex;
+    gap: 8px;
+}
+
+.locker-changes-all .theia-button {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    min-width: 0;
+}
+
+.locker-changes-list {
+    margin: 0;
+    padding: 4px 0;
+    list-style: none;
+}
+
+.locker-change {
+    border-bottom: 1px solid transparent;
+}
+
+.locker-change-busy {
+    opacity: 0.6;
+}
+
+.locker-change-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 26px;
+    padding: 0 6px 0 2px;
+}
+
+.locker-change-row:hover {
+    background: var(--theia-list-hoverBackground);
+}
+
+.locker-change-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 3px 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.locker-change-main:focus-visible,
+.locker-change-action:focus-visible {
+    outline: 1px solid var(--theia-focusBorder);
+    outline-offset: -1px;
+}
+
+.locker-change-chevron,
+.locker-change-kind {
+    flex: none;
+}
+
+.locker-change-kind-created {
+    color: var(--theia-gitDecoration-addedResourceForeground, #2ea043);
+}
+
+.locker-change-kind-modified {
+    color: var(--theia-gitDecoration-modifiedResourceForeground, #d29922);
+}
+
+.locker-change-kind-deleted {
+    color: var(--theia-gitDecoration-deletedResourceForeground, #f85149);
+}
+
+.locker-change-name {
+    flex: 0 1 auto;
+    min-width: 3ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.locker-change-folder {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--theia-descriptionForeground);
+    font-size: var(--theia-ui-font-size0);
+}
+
+.locker-change-actions {
+    flex: none;
+    display: inline-flex;
+}
+
+.locker-change-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: none;
+    color: var(--theia-icon-foreground, inherit);
+    cursor: pointer;
+}
+
+.locker-change-action:hover:not(:disabled) {
+    background: var(--theia-toolbar-hoverBackground);
+}
+
+.locker-change-action:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+.locker-change-note {
+    padding: 0 12px 4px 30px;
+    color: var(--theia-descriptionForeground);
+    font-size: var(--theia-ui-font-size0);
+}
+
+.locker-change-diff {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 2px 10px 10px 10px;
+}
+
+.locker-change-diff .locker-step-link {
+    align-self: flex-start;
+    margin-left: 0;
+    font-size: var(--theia-ui-font-size0);
+}
