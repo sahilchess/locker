@@ -86,3 +86,14 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --prerelease --title "Locker $tag" --notes "Downloads are below."
           gh release upload "$tag" $(echo "${{ matrix.files }}") --clobber
+
+      # Only once the Snap Store has a login for this repository (see docs/publishing.md).
+      - name: Publish the snap to the beta channel
+        if: startsWith(github.ref, 'refs/tags/') && runner.os == 'Linux'
+        shell: bash
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: |
+          if [ -z "$SNAPCRAFT_STORE_CREDENTIALS" ]; then echo "No Snap Store login yet; skipping."; exit 0; fi
+          sudo snap install snapcraft --classic
+          snapcraft upload --release=beta applications/electron/dist/*.snap
