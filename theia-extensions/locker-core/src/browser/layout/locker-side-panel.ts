@@ -71,6 +71,9 @@ export class LockerSidePanelHandler extends SidePanelHandler {
         const noOverflow = bar as unknown as { computeOverflowingTabsData(): void; revealTab(index: number): Promise<void> };
         noOverflow.computeOverflowingTabsData = () => { /* nothing overflows a hidden strip */ };
         noOverflow.revealTab = () => Promise.resolve();
+        // Moving a tab (Locker puts Chats first) or adding one does not refresh the panel, so redraw the switcher.
+        bar.tabMoved.connect(() => this.renderSwitcher());
+        bar.tabAdded.connect(() => this.renderSwitcher());
         return bar;
     }
 

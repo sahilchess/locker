@@ -4,7 +4,7 @@ An agent-first AI IDE. Open a folder, chat with an AI that reads and edits your 
 **biomes** (FRC, Godot, General) that give the AI the right tools for what you are building.
 You bring your own API key.
 
-![Locker in the Godot biome: the chat on the left with each step the agent took, the script it changed next to it](docs/images/locker-godot.png)
+![Locker in the Godot biome: chats on the left, the chat in the middle, a script open beside it and the project files on the right](docs/images/locker-godot.png)
 
 > **Status: beta (`v0.0.1-beta`).** It works, and it has rough edges. Linux only for now.
 > Please report what breaks.
