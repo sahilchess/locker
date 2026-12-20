@@ -10,6 +10,8 @@
 // It answers the three endpoints Locker uses: GET /models, GET /key and POST /chat/completions (streamed
 // and not). A chat request whose last user message contains "list files" gets a tool call when the request
 // offers a tool whose name contains "FileList"; the follow-up request with the tool result gets a text answer.
+// "write file <path> with <text>" gets a call to Locker's write tool the same way, which is enough to try
+// approvals, diffs and the Changes tab without a real model.
 import { createServer } from 'node:http';
 import { appendFileSync } from 'node:fs';
 
@@ -69,8 +71,20 @@ function plan(body) {
     if (last.role === 'tool') {
         return { text: `The tool answered: ${textOf(last.content).slice(0, 200)}` };
     }
-    if (last.role === 'user' && /list files/i.test(textOf(last.content)) && listTool) {
+    // The app may add notes of its own after what the user typed (for example about files that changed on
+    // disk), so every user message since the last answer is looked at, one per line.
+    let firstNew = messages.length;
+    while (firstNew > 0 && messages[firstNew - 1].role === 'user') {
+        firstNew--;
+    }
+    const asked = messages.slice(firstNew).map(message => textOf(message.content).trim()).join('\n');
+    if (last.role === 'user' && /list files/i.test(asked) && listTool) {
         return { toolCall: { id: 'call_mock_1', name: listTool, args: '{}' } };
+    }
+    const write = /^write file (\S+) with (.+)$/im.exec(asked);
+    if (last.role === 'user' && write && tools.some(tool => tool?.function?.name === 'locker_writeFile')) {
+        const args = JSON.stringify({ path: write[1], content: `${write[2]}\n` });
+        return { toolCall: { id: `call_mock_${Date.now()}`, name: 'locker_writeFile', args } };
     }
     return { text: 'Hello from the mock OpenRouter model. This reply arrives in small pieces so that streaming can be seen working end to end.' };
 }
