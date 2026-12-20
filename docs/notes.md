@@ -155,7 +155,7 @@ A review of the Day 2 code (by reading it, not running it) found real holes. Fix
 - **Theme engine.** A theme is one small file (`themes/*.lockertheme.json`): interface colours, chat colours,
   seven code colours, fonts, corner radius and density. Locker turns it into a full editor theme, so one file
   colours the panels, the chat, the terminal and the code. Applying is live, no restart.
-- **Four built-in themes**: Midnight Lab (default), Paper (light), Pit Lane, Pixel Grove. Checked each one on
+- **Five built-in themes**: Graphite (default, neutral greys), Midnight Lab, Paper (light), Pit Lane, Pixel Grove. Checked each one on
   the editor background, the chat, the bars, the accent, the code colours, the corners and the fonts.
 - **Themes page** (sidebar → Themes): pick a theme, or make your own with a live preview. Wrong values are
   explained next to the field ("is not a hex color like #7c5cff"), and text that would be hard to read on its
@@ -164,7 +164,7 @@ A review of the Day 2 code (by reading it, not running it) found real holes. Fix
   only: unknown or broken parts are listed in a dialog and nothing is applied.
 - **Checked**: made a theme, exported it, deleted it, imported it: the same theme came back, it applied to the
   interface, the chat and the code (a keyword in the chosen colour), and it was still there after a restart.
-- **Theme follows biome**: Pit Lane in FRC, Pixel Grove in Godot, Midnight Lab in General. A theme picked by
+- **Theme follows biome**: Pit Lane in FRC, Pixel Grove in Godot, Graphite in General. A theme picked by
   hand stays until you enter a biome yourself. `locker.themes.matchBiome` turns it off.
 - **Godot tools**, all local:
   - `godot_project_info`: Godot version of the project, main scene, autoloads, input actions, scripts and scenes.
@@ -234,6 +234,19 @@ A review of the Day 2 code (by reading it, not running it) found real holes. Fix
   (the checks ran without a screen), any system other than this one (Zorin OS 18), and starting the AppImage
   by double-click from a file manager.
 
+## Layout (agent first, not an editor with a chat bolted on)
+
+- No icon strips. Each side panel has a row of tabs in its header instead (`locker-side-panel.ts`): the left
+  side holds Chats, Search, Debug, Extensions and Testing; the right holds Files, Git, Outline and Changes. The
+  open view is named, the rest are icons, and Files and Changes are always named.
+- The buttons at the right of the top bar show and hide the chats, the terminal and the files. A hidden side
+  panel takes no space at all.
+- Files open beside the chat (`locker-editor-placement.ts`): the first one splits the middle to the right of the
+  chat, later ones join it as tabs. A caller that asks for a place still gets it.
+- The chat has no avatars, names or model chips; your message is a box, the answer is plain text, and the
+  column is at most 860px wide. Buttons are filled with the text colour, not the accent; the accent is kept for
+  focus, links and selection.
+
 ## Packages removed from the template's app, and why
 - `@theia/ai-chatgpt`, `@theia/ai-copilot`, `@theia/ai-claude-code`, `@theia/ai-codex`: subscription sign-ins.
   Out of the beta until each provider's terms are checked (plan §1). Anthropic does not allow third-party
@@ -254,7 +267,7 @@ A review of the Day 2 code (by reading it, not running it) found real holes. Fix
 - `ai-features.chat.defaultChatAgent: "Locker"` (Theia has no default agent, so a plain message had no one to answer it).
 - `ai-features.chat.toolConfirmation`: the read-only tools start as "always allow", including the biome tools
   that only look things up. Everything else asks.
-- `defaultTheme: "locker-midnight-lab"`.
+- `defaultTheme: "locker-graphite"`.
 - `redhat.telemetry.enabled: false` for the bundled Java extension.
 - `godotTools.lsp.headless: true`, so the Godot extension starts the language server without the Godot editor.
 

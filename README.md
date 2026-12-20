@@ -51,7 +51,7 @@ Good to know:
   - **Godot**: the agent reads your project, looks calls up in *your installed* Godot 4, and can run the game
     without a window to see the errors. Run game and Open in Godot buttons, and GDScript checking in the editor.
   - **General** for everything else.
-- **Themes.** Four built in (Midnight Lab, Paper, Pit Lane, Pixel Grove) that colour the whole app, the chat
+- **Themes.** Five built in (Graphite, Midnight Lab, Paper, Pit Lane, Pixel Grove) that colour the whole app, the chat
   and your code. Make your own on the Themes page with a live preview, and share it as a small file
   (export and import). Each biome can bring its theme along.
 - **Errors in plain words.** A rejected key, an empty balance, a rate limit or a model that cannot use tools
