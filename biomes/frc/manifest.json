@@ -1,0 +1,23 @@
+{
+  "id": "frc",
+  "name": "FRC",
+  "tagline": "Robot code for FIRST Robotics, checked against your installed WPILib",
+  "icon": "codicon-circuit-board",
+  "color": "#2f81f7",
+  "defaultTheme": "pit-lane",
+  "detect": [".wpilib/wpilib_preferences.json", "*/.wpilib/wpilib_preferences.json"],
+  "extensions": ["redhat.java", "vscjava.vscode-java-debug"],
+  "agent": {
+    "prompt": "agent.md",
+    "tools": ["frc_project_info", "frc_wpilib_api", "frc_gradle_build"],
+    "starterPrompts": [
+      "Add a PID-controlled arm subsystem",
+      "Why won't my robot code build?",
+      "Explain how this robot project is structured"
+    ]
+  },
+  "actions": [
+    { "id": "build", "label": "Build", "icon": "codicon-tools", "command": "./gradlew build", "windowsCommand": "gradlew.bat build", "useWpilibJdk": true },
+    { "id": "deploy", "label": "Deploy to robot", "icon": "codicon-rocket", "command": "./gradlew deploy", "windowsCommand": "gradlew.bat deploy", "useWpilibJdk": true, "confirm": "Deploy this code to the robot? Make sure the robot is disabled and people are clear of it." }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "godot",
+  "name": "Godot",
+  "tagline": "Games with Godot, checked against your installed engine version",
+  "icon": "codicon-game",
+  "color": "#3fb950",
+  "defaultTheme": "pixel-grove",
+  "detect": ["project.godot", "*/project.godot"],
+  "extensions": ["geequlim.godot-tools"],
+  "agent": {
+    "prompt": "agent.md",
+    "tools": ["godot_project_info", "godot_api", "godot_scene_tree", "godot_run_game"],
+    "starterPrompts": [
+      "Make the player double-jump",
+      "Add a pause menu",
+      "Explain how the main scene is put together"
+    ]
+  },
+  "actions": [
+    { "id": "run", "label": "Run game", "icon": "codicon-play", "godot": "run" },
+    { "id": "editor", "label": "Open in Godot", "icon": "codicon-link-external", "godot": "editor" }
+  ]
+}

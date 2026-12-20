@@ -1,0 +1,37 @@
+{
+    // Compiles the biome manifest library (validation, detection, the scanner and the loader) plus its tests for
+    // `node --test`. No Theia, and "lib" has no "dom", so browser-only APIs in these files fail to compile here.
+    // A plain `tsc -p` only typechecks ("noEmit"). To build and run, from the repo root:
+    //   node_modules/.bin/tsc -p theia-extensions/locker-biomes/tsconfig.biome-test.json --noEmit false --outDir <dir>
+    //   node --test "<dir>/test/biome/*.test.js"
+    // Without --outDir the build goes to node_modules/.cache/locker-biome-test, never to lib/.
+    // Run the tests from inside the repo, or set LOCKER_REPO_ROOT, so that biomes/ and test/fixtures/ are found.
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "rootDir": ".",
+        "outDir": "../../node_modules/.cache/locker-biome-test",
+        "strict": true,
+        "noUnusedParameters": true,
+        "noImplicitReturns": true,
+        "noEmit": true,
+        "noEmitOnError": true,
+        "composite": false,
+        "declaration": false,
+        "declarationMap": false,
+        "lib": ["ES2023"],
+        "types": ["node"]
+    },
+    "include": [
+        "src/common/biome-detect.ts",
+        "src/common/biome-manifest.ts",
+        "src/common/biome-prompt.ts",
+        "src/common/biome-protocol.ts",
+        "src/common/biome-text.ts",
+        "src/common/biome-tool.ts",
+        "src/common/biome-validate.ts",
+        "src/common/index.ts",
+        "src/node/biome-loader.ts",
+        "src/node/biome-scan.ts",
+        "test/biome"
+    ]
+}

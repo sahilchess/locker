@@ -1,0 +1,20 @@
+{
+  "id": "general",
+  "name": "General",
+  "tagline": "A clean AI workspace for any kind of project",
+  "icon": "codicon-globe",
+  "color": "#7c5cff",
+  "defaultTheme": "midnight-lab",
+  "detect": [],
+  "extensions": [],
+  "agent": {
+    "prompt": "agent.md",
+    "tools": [],
+    "starterPrompts": [
+      "What does this project do?",
+      "Find and fix a bug in this project",
+      "Add tests for the main module"
+    ]
+  },
+  "actions": []
+}
