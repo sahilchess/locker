@@ -1,14 +1,14 @@
 {
   "private": true,
   "name": "locker-themes-ext",
-  "version": "0.0.1-beta",
+  "version": "0.0.2-beta",
   "description": "Locker themes: presets, the theme engine and the custom theme editor",
   "type": "module",
   "dependencies": {
     "@theia/core": "1.78.0",
     "@theia/filesystem": "1.78.0",
     "@theia/monaco": "1.78.0",
-    "locker-core-ext": "0.0.1-beta"
+    "locker-core-ext": "0.0.2-beta"
   },
   "devDependencies": {
     "rimraf": "^2.7.1",

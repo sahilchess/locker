@@ -1,14 +1,14 @@
 {
   "private": true,
   "name": "locker-product-ext",
-  "version": "0.0.1-beta",
+  "version": "0.0.2-beta",
   "description": "Locker product branding: start screen, About dialog and help links",
   "type": "module",
   "dependencies": {
     "@theia/core": "1.78.0",
     "@theia/getting-started": "1.78.0",
     "@theia/workspace": "1.78.0",
-    "locker-core-ext": "0.0.1-beta"
+    "locker-core-ext": "0.0.2-beta"
   },
   "devDependencies": {
     "rimraf": "^2.7.1",

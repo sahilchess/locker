@@ -1,7 +1,7 @@
 {
   "private": true,
   "name": "locker-core-ext",
-  "version": "0.0.1-beta",
+  "version": "0.0.2-beta",
   "description": "Locker core: the agent, the agent-first layout, the sidebar, and AI provider keys",
   "type": "module",
   "dependencies": {

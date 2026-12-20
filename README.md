@@ -6,36 +6,45 @@ You bring your own API key.
 
 ![Locker in the Godot biome: chats on the left, the chat in the middle, a script open beside it and the project files on the right](docs/images/locker-godot.png)
 
-> **Status: beta (`v0.0.1-beta`).** It works, and it has rough edges. Linux only for now.
+> **Status: beta (`v0.0.2-beta`).** It works, and it has rough edges. Windows and Linux.
 > Please report what breaks.
 
 ## Install
 
+Open the [releases page](https://github.com/sahilchess/locker/releases) and find **v0.0.2-beta** (the newest
+release is at the top). Under **Assets**, download the file for your computer. Ignore the "Source code" files;
+those are only for building it yourself.
+
+### Windows
+
+1. Download `Locker-Setup-0.0.2-beta-x64.exe` (about 350 MB) and open it.
+2. Windows may say **"Windows protected your PC"**, because the installer is not code-signed yet. Click
+   **More info**, then **Run anyway**.
+3. Pick where to install it (no admin rights needed). Locker starts when the installer finishes, and it is in
+   the Start menu and on the desktop afterwards.
+
+### Linux
+
 Locker is a single file for Linux (an AppImage). Nothing to unpack, no installer.
 
-**Download it**
+1. Download `Locker-0.0.2-beta-x86_64.AppImage` (about 450 MB), or from a terminal:
 
-1. Open the [releases page](https://github.com/sahilchess/locker/releases) and find **v0.0.1-beta** (the newest
-   release is at the top).
-2. Under **Assets**, click `Locker-0.0.1-beta-x86_64.AppImage` (about 450 MB). Ignore the "Source code" files;
-   those are only for building it yourself.
+   ```sh
+   curl -LO https://github.com/sahilchess/locker/releases/download/v0.0.2-beta/Locker-0.0.2-beta-x86_64.AppImage
+   ```
 
-Or download it from a terminal:
+2. Make it runnable and start it:
 
-```sh
-curl -LO https://github.com/sahilchess/locker/releases/download/v0.0.1-beta/Locker-0.0.1-beta-x86_64.AppImage
-```
+   ```sh
+   cd ~/Downloads        # or wherever the file landed
+   chmod +x Locker-0.0.2-beta-x86_64.AppImage
+   ./Locker-0.0.2-beta-x86_64.AppImage
+   ```
 
-**Run it**
+   In a file manager you can instead right-click the file, open **Properties**, tick **Allow executing file
+   as program** (or **Executable as Program**), and double-click it.
 
-```sh
-cd ~/Downloads        # or wherever the file landed
-chmod +x Locker-0.0.1-beta-x86_64.AppImage
-./Locker-0.0.1-beta-x86_64.AppImage
-```
-
-In a file manager you can instead right-click the file, open **Properties**, tick **Allow executing file as
-program** (or **Executable as Program**), and double-click it.
+A Snap Store version (`locker-ide`) is waiting for the store's approval.
 
 **Start using it**
 
@@ -47,12 +56,12 @@ program** (or **Executable as Program**), and double-click it.
 
 Good to know:
 
-- AppImages need FUSE 2. If the app does not start, install it (`sudo apt install libfuse2`, or `libfuse2t64`
+- Linux: AppImages need FUSE 2. If the app does not start, install it (`sudo apt install libfuse2`, or `libfuse2t64`
   on Ubuntu 24.04 and newer). Without FUSE you can unpack the file once with `--appimage-extract` and start
   `squashfs-root/AppRun`.
-- Keys are kept in your system keychain (GNOME Keyring, KWallet), so one of those has to be running. It is on
-  the usual desktops.
-- The first start copies the bundled editor extensions to `~/.locker` (about 470 MB), so it takes a little longer.
+- Keys are kept in your system keychain (Windows Credential Manager; GNOME Keyring or KWallet on Linux, which
+  run on the usual desktops).
+- The first start copies the bundled editor extensions to `.locker` in your home folder (about 470 MB), so it takes a little longer.
 - There is no auto-update. To update, download the new file.
 
 ## What works today
