@@ -200,6 +200,34 @@ test('the Godot buttons use the Godot from the settings and quote paths with spa
     assert.ok(missing.ok || /Godot was not found on this computer/.test(missing.message));
 });
 
+test('one path starts Godot: the program itself, or a launcher script when Godot is a Flatpak', { skip: process.platform !== 'linux' }, async () => {
+    const tools = makeTempDir();
+    writeFiles(tools, { 'Godot 4/godot': '#!/bin/sh\nexit 0\n', 'bin/flatpak': '#!/bin/sh\nexit 0\n' });
+    const godot = path.join(tools, 'Godot 4', 'godot');
+    const flatpak = path.join(tools, 'bin', 'flatpak');
+    fs.chmodSync(godot, 0o755);
+    fs.chmodSync(flatpak, 0o755);
+    const launcherDir = path.join(makeTempDir(), 'bin');
+    const workspaceRoot = makeTempDir();
+
+    const plain = new BiomeBackend({ biomesDir: shippedBiomesDir(), env: { PATH: '' }, launcherDir });
+    assert.equal(await plain.godotProgram({ workspaceRoot, godotPath: godot }), godot);
+    assert.equal(fs.existsSync(launcherDir), false, 'a plain program needs no launcher');
+
+    // This stand-in for `flatpak` says yes to every question, so the Flatpak counts as installed.
+    const sandboxed = new BiomeBackend({ biomesDir: shippedBiomesDir(), env: { PATH: path.dirname(flatpak) }, launcherDir });
+    const launcher = await sandboxed.godotProgram({ workspaceRoot });
+    assert.equal(launcher, path.join(launcherDir, 'godot'));
+    const script = fs.readFileSync(launcher!, 'utf8');
+    assert.match(script, /^#!\/bin\/sh\n/);
+    assert.ok(script.endsWith(`exec ${flatpak} run --die-with-parent org.godotengine.Godot "$@"\n`), script);
+    assert.equal(fs.statSync(launcher!).mode & 0o111, 0o111, 'the launcher can be run');
+    assert.equal(await sandboxed.godotProgram({ workspaceRoot }), launcher, 'asking again gives the same launcher');
+
+    const nowhere = new BiomeBackend({ biomesDir: shippedBiomesDir(), env: { PATH: path.dirname(flatpak) } });
+    assert.equal(await nowhere.godotProgram({ workspaceRoot }), undefined, 'without a folder for it, no launcher is written');
+});
+
 test('arguments are quoted only when they need it', () => {
     assert.equal(quoteArgument('--path', 'linux'), '--path');
     assert.equal(quoteArgument('/home/me/game', 'linux'), '/home/me/game');

@@ -84,4 +84,10 @@ export interface LockerBiomeService {
     callTool(name: string, args: Record<string, unknown>, options: BiomeToolCallOptions, token?: unknown): Promise<string>;
     /** Works out how to run an action button of a biome for this folder. */
     planAction(biomeId: string, actionId: string, options: BiomeToolCallOptions): Promise<BiomeActionPlan>;
+    /**
+     * The full path of a program that starts Godot, for tools that want one path and nothing else (the Godot
+     * language extension is one). For a Godot installed as a Flatpak this is a small launcher script that Locker
+     * writes. `undefined` when Godot was not found.
+     */
+    godotProgram(options: BiomeToolCallOptions): Promise<string | undefined>;
 }

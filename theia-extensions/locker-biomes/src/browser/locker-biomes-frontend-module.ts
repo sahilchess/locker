@@ -17,6 +17,7 @@ import { LockerBiomeStartSection } from './locker-biome-start-section.js';
 import { LockerBiomeTools } from './locker-biome-tools.js';
 import { LockerBiomesContribution, LockerBiomesSidebarLink } from './locker-biomes-contribution.js';
 import { LockerBiomes } from './locker-biomes.js';
+import { LockerGodotExtensionSetup } from './locker-godot-extension.js';
 
 export default new ContainerModule((bind, _unbind, isBound, rebind) => {
     bind(LockerBiomeService).toDynamicValue(ctx =>
@@ -46,6 +47,10 @@ export default new ContainerModule((bind, _unbind, isBound, rebind) => {
     // The biome's theme.
     bind(LockerBiomeTheme).toSelf().inSingletonScope();
     bind(FrontendApplicationContribution).toService(LockerBiomeTheme);
+
+    // Helping the bundled Godot extension find Godot.
+    bind(LockerGodotExtensionSetup).toSelf().inSingletonScope();
+    bind(FrontendApplicationContribution).toService(LockerGodotExtensionSetup);
 
     // The biome bar takes the place of the framework's toolbar at the top of the window.
     bind(LockerBiomeBarServices).toDynamicValue(ctx => (): LockerBiomeBarServices => ({

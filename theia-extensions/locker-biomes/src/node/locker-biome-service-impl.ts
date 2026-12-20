@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+import * as os from 'node:os';
+import * as path from 'node:path';
 import { CancellationToken } from '@theia/core';
 import { injectable } from '@theia/core/shared/inversify';
 import { environmentWithoutProviderKeys } from 'locker-core-ext/lib/common';
@@ -13,7 +15,11 @@ import { BiomeBackend } from './biome-backend.js';
 @injectable()
 export class LockerBiomeServiceImpl implements LockerBiomeService {
 
-    protected readonly backend = new BiomeBackend({ scrubEnvironment: environmentWithoutProviderKeys });
+    protected readonly backend = new BiomeBackend({
+        scrubEnvironment: environmentWithoutProviderKeys,
+        // Next to the user's other Locker files: `~/.locker/bin`.
+        launcherDir: path.join(process.env.THEIA_CONFIG_DIR || path.join(os.homedir(), '.locker'), 'bin')
+    });
 
     getCatalog(): Promise<BiomeCatalog> {
         return this.backend.getCatalog();
@@ -40,5 +46,9 @@ export class LockerBiomeServiceImpl implements LockerBiomeService {
 
     planAction(biomeId: string, actionId: string, options: BiomeToolCallOptions): Promise<BiomeActionPlan> {
         return this.backend.planAction(biomeId, actionId, options);
+    }
+
+    godotProgram(options: BiomeToolCallOptions): Promise<string | undefined> {
+        return this.backend.godotProgram(options);
     }
 }

@@ -31,6 +31,7 @@
           "ai-features.AiEnable.enableAI": true,
           "ai-features.chat.defaultChatAgent": "Locker",
           "redhat.telemetry.enabled": false,
+          "godotTools.lsp.headless": true,
           "ai-features.chat.toolConfirmation": {
             "getFileContent": "always_allow",
             "getWorkspaceFileList": "always_allow",

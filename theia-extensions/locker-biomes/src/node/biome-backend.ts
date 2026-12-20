@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 
+import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { detectBiomes } from '../common/biome-detect.js';
 import { BiomeAction, LoadedBiome } from '../common/biome-manifest.js';
@@ -24,6 +25,8 @@ export interface BiomeBackendOptions {
     /** Removes what processes started by a tool must not see. Default: nothing is removed. */
     scrubEnvironment?: (env: NodeJS.ProcessEnv) => NodeJS.ProcessEnv;
     platform?: NodeJS.Platform;
+    /** Folder for the launcher script that `godotProgram` writes. Without one, no script is written. */
+    launcherDir?: string;
 }
 
 /** Longest text a tool may hand to the model. The tools keep well below it; this is the backstop. */
@@ -213,5 +216,37 @@ export class BiomeBackend {
         const line = godotCommandLine(executable, godotArgs, [project.projectDir]);
         const command = [line.command, ...line.args].map(argument => quoteArgument(argument, this.platform)).join(' ');
         return { ok: true, cwd: project.projectDir, command };
+    }
+
+    /**
+     * One path that starts Godot. A Godot that is a plain program is that path. The Flatpak is started through
+     * `flatpak run`, which tools that expect a single program cannot do, so it gets a launcher script.
+     */
+    async godotProgram(options: BiomeToolCallOptions): Promise<string | undefined> {
+        const executable = await findGodotExecutable({ configuredPath: options.godotPath?.trim() || this.env.LOCKER_GODOT_PATH, env: this.env });
+        if (!executable) {
+            return undefined;
+        }
+        if (executable.baseArgs.length === 0) {
+            return path.isAbsolute(executable.command) ? executable.command : undefined;
+        }
+        const dir = this.options.launcherDir;
+        if (!dir || this.platform === 'win32') {
+            return undefined;
+        }
+        const start = [executable.command, ...executable.baseArgs].map(argument => quoteArgument(argument, this.platform)).join(' ');
+        const script = `#!/bin/sh\n# Written by Locker. Starts Godot for tools that need the path of one program.\nexec ${start} "$@"\n`;
+        const file = path.join(dir, 'godot');
+        try {
+            const existing = await fs.readFile(file, 'utf8').catch(() => undefined);
+            if (existing !== script) {
+                await fs.mkdir(dir, { recursive: true });
+                await fs.writeFile(file, script, { mode: 0o755 });
+            }
+            await fs.chmod(file, 0o755);
+            return file;
+        } catch {
+            return undefined;
+        }
     }
 }
