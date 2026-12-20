@@ -52,6 +52,7 @@ import {
 import { LockerSidebarLink } from './layout/locker-sidebar-link.js';
 import { LockerStartSection } from './layout/locker-start-section.js';
 import { LockerSidebarWidget } from './layout/locker-sidebar-widget.js';
+import { LockerNoTelemetryContribution } from './privacy/locker-no-telemetry.js';
 import { LockerClaudeCodeContribution } from './providers/locker-claude-code-contribution.js';
 import { LockerAnthropicContribution, LockerGoogleContribution, LockerOpenAiContribution } from './providers/locker-discovery-contributions.js';
 import { LockerProviderPreferenceSchema, LockerProvidersContribution, LockerProvidersSidebarLink } from './providers/locker-providers-contribution.js';
@@ -168,6 +169,11 @@ export default new ContainerModule((bind, _unbind, isBound, rebind) => {
     if (isBound(ChatViewWidget)) {
         rebind(ChatViewWidget).to(LockerChatViewWidget);
     }
+
+    // --- privacy -----------------------------------------------------------------------------------
+    // The bundled Red Hat extensions do not get to ask for usage data.
+    bind(LockerNoTelemetryContribution).toSelf().inSingletonScope();
+    bind(FrontendApplicationContribution).toService(LockerNoTelemetryContribution);
 
     // --- layout ------------------------------------------------------------------------------------
     bindContributionProvider(bind, LockerStartSection);
