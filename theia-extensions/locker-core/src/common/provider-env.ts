@@ -45,3 +45,18 @@ export const PROVIDER_KEY_VARIABLES: readonly string[] = [
 export function withoutProviderKeys(command: string): string {
     return `unset ${PROVIDER_KEY_VARIABLES.join(' ')}\n${command}`;
 }
+
+/**
+ * A copy of an environment without the provider keys, for processes that are started directly instead of
+ * through a shell. Names are compared without regard to case, the way Windows treats them.
+ */
+export function environmentWithoutProviderKeys<T extends Record<string, string | undefined>>(env: T): T {
+    const hidden = new Set(PROVIDER_KEY_VARIABLES);
+    const copy: Record<string, string | undefined> = {};
+    for (const [name, value] of Object.entries(env)) {
+        if (!hidden.has(name.toUpperCase())) {
+            copy[name] = value;
+        }
+    }
+    return copy as T;
+}

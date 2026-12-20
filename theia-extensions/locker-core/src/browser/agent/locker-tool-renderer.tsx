@@ -183,10 +183,14 @@ const FinishedStep: React.FC<LockerToolCallProps> = ({ response, label, renderRe
             <div className='locker-step-result'>{error}</div>
         </details>;
     }
-    return <details className='locker-step'>
+    const outcome = typeof response.result === 'string' ? label.outcome?.(response.result) : undefined;
+    return <details className={`locker-step${outcome && !outcome.ok ? ' locker-step-attention' : ''}`}>
         <summary>
             <span className={`locker-step-icon ${codicon(label.icon)}`} />
             <span className='locker-step-text'>{formatToolLabel(label, true)}</span>
+            {outcome && <span className={`locker-step-outcome ${outcome.ok ? 'locker-step-outcome-ok' : 'locker-step-outcome-problem'}`}>
+                <span className={codicon(outcome.ok ? 'check' : 'warning')} /> {outcome.text}
+            </span>}
         </summary>
         <div className='locker-step-result'>{renderResult()}</div>
     </details>;

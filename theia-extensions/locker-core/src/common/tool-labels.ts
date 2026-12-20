@@ -19,12 +19,23 @@ export interface ToolLabel {
     target: string;
     /** A codicon name without the `codicon-` prefix. */
     icon: string;
+    /** Reads how the step went out of what the tool returned. Only for tools that can say. */
+    outcome?: (result: string) => ToolOutcome | undefined;
+}
+
+/** How a finished step went, in a word or two after its line: "build passed", "2 errors". */
+export interface ToolOutcome {
+    text: string;
+    /** `false` marks the step as needing attention. */
+    ok: boolean;
 }
 
 export interface ToolLabelSpec {
     done: string;
     doing: string;
     icon: string;
+    /** Reads how the step went out of what the tool returned, e.g. whether a build passed. */
+    outcome?: (result: string) => ToolOutcome | undefined;
     /** The argument that names what the tool acts on. Several names are tried in order. */
     targetArgument?: string | readonly string[];
     /** Paths are shortened from the front so the file name stays visible; text from the back. */
@@ -82,7 +93,7 @@ export function describeToolCall(toolName: string | undefined, argString: string
     if (target && spec.quoted) {
         target = `\u201c${target}\u201d`;
     }
-    return { done: spec.done, doing: spec.doing, target, icon: spec.icon };
+    return { done: spec.done, doing: spec.doing, target, icon: spec.icon, outcome: spec.outcome };
 }
 
 /** "Read src/main.ts" or "Reading src/main.ts". */

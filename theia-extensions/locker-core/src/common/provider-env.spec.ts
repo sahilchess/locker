@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
-import { PROVIDER_KEY_VARIABLES, withoutProviderKeys } from './provider-env.js';
+import { PROVIDER_KEY_VARIABLES, environmentWithoutProviderKeys, withoutProviderKeys } from './provider-env.js';
 
 /** Runs a command the way Theia's shell tool does: through the system shell, with the given environment. */
 function run(command: string, env: Record<string, string>): { status: number | null; stdout: string } {
@@ -57,4 +57,11 @@ test('it works when none of the keys are set, and keeps the exit code of the com
 test('multi-line commands and here-documents still work', { skip: !posix }, () => {
     const guarded = run(withoutProviderKeys('cat <<END\nline one\nline two\nEND\necho done'), {});
     assert.equal(guarded.stdout, 'line one\nline two\ndone\n');
+});
+
+test('a copied environment has no provider keys, whatever their case, and keeps the rest', () => {
+    const env = { ANTHROPIC_API_KEY: 'test-anthropic', openai_api_key: 'test-openai', PATH: '/usr/bin', EMPTY: '', MISSING: undefined };
+    const copy = environmentWithoutProviderKeys(env);
+    assert.deepEqual(copy, { PATH: '/usr/bin', EMPTY: '', MISSING: undefined });
+    assert.equal(env.ANTHROPIC_API_KEY, 'test-anthropic', 'the original is not changed');
 });

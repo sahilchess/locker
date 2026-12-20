@@ -7,14 +7,16 @@
  * SPDX-License-Identifier: MIT
  ********************************************************************************/
 
+import { ChatViewWidget } from '@theia/ai-chat-ui/lib/browser/chat-view-widget';
 import { IdeChatWelcomeMessageProvider } from '@theia/ai-ide/lib/browser/ide-chat-welcome-message-provider';
-import { PreferenceScope } from '@theia/core';
-import { codicon } from '@theia/core/lib/browser';
-import { injectable } from '@theia/core/shared/inversify';
+import { ContributionProvider, PreferenceScope } from '@theia/core';
+import { codicon, WidgetManager } from '@theia/core/lib/browser';
+import { inject, injectable, named } from '@theia/core/shared/inversify';
 import * as React from '@theia/core/shared/react';
 import { WorkspaceCommands } from '@theia/workspace/lib/browser/workspace-commands';
 import { LOCKER_NAME } from '../../common/locker.js';
 import { LOCKER_OPEN_PROVIDERS } from '../providers/locker-providers-contribution.js';
+import { LockerChatStarters } from './locker-chat-starters.js';
 import { LockerMark } from './locker-mark.js';
 
 const ENABLE_AI_PREFERENCE = 'ai-features.AiEnable.enableAI';
@@ -27,7 +29,38 @@ const ENABLE_AI_PREFERENCE = 'ai-features.AiEnable.enableAI';
 @injectable()
 export class LockerChatWelcomeMessageProvider extends IdeChatWelcomeMessageProvider {
 
+    @inject(ContributionProvider) @named(LockerChatStarters)
+    protected readonly starters: ContributionProvider<LockerChatStarters>;
+
+    @inject(WidgetManager)
+    protected readonly widgetManager: WidgetManager;
+
+    protected override init(): void {
+        super.init();
+        for (const source of this.starters.getContributions()) {
+            if (source.onDidChange) {
+                this.toDispose.push(source.onDidChange(() => this.notifyStateChanged()));
+            }
+        }
+    }
+
     protected override openAiConfiguration = (): Promise<unknown> => this.commandRegistry.executeCommand(LOCKER_OPEN_PROVIDERS.id);
+
+    /** Puts an example request into the chat input, ready to edit or send. */
+    protected readonly useStarter = (text: string): void => {
+        const editor = this.widgetManager.tryGetWidget<ChatViewWidget>(ChatViewWidget.ID)?.inputWidget.editor;
+        if (!editor) {
+            return;
+        }
+        const control = editor.getControl();
+        control.setValue(text);
+        const model = control.getModel();
+        if (model) {
+            const line = model.getLineCount();
+            control.setPosition({ lineNumber: line, column: model.getLineMaxColumn(line) });
+        }
+        editor.focus();
+    };
 
     protected readonly manageTrust = (): void => {
         this.commandRegistry.executeCommand(WorkspaceCommands.MANAGE_WORKSPACE_TRUST.id);
@@ -55,7 +88,21 @@ export class LockerChatWelcomeMessageProvider extends IdeChatWelcomeMessageProvi
                     Type <kbd>@</kbd> to pick an agent and <kbd>#</kbd> to attach a file.
                 </p>
             </div>
+            {this.renderStarters()}
             {this.renderDefaultAgentAlert()}
+        </div>;
+    }
+
+    /** A few example requests to start from. Choosing one fills the input and does not send it. */
+    protected renderStarters(): React.ReactNode {
+        const texts = [...new Set(this.starters.getContributions().flatMap(source => source.getStarters()))].slice(0, 4);
+        if (texts.length === 0) {
+            return undefined;
+        }
+        return <div className='locker-chat-starters' role='group' aria-label='Example requests'>
+            {texts.map(text => <button key={text} type='button' className='locker-chat-starter' title='Put this into the message box' onClick={() => this.useStarter(text)}>
+                {text}
+            </button>)}
         </div>;
     }
 

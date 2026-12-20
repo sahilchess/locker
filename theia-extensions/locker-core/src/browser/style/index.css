@@ -399,6 +399,36 @@
     vertical-align: text-bottom;
 }
 
+/* Example requests in an empty chat. */
+.locker-chat-starters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    max-width: 520px;
+    margin: 4px auto 0;
+}
+
+.locker-chat-starter {
+    padding: 4px 10px;
+    border: 1px solid var(--theia-button-border, var(--theia-widget-border, rgba(127, 127, 127, 0.35)));
+    border-radius: 999px;
+    background: transparent;
+    color: var(--theia-foreground);
+    font: inherit;
+    font-size: var(--theia-ui-font-size1);
+    cursor: pointer;
+}
+
+.locker-chat-starter:hover {
+    background: var(--theia-list-hoverBackground);
+}
+
+.locker-chat-starter:focus-visible {
+    outline: 1px solid var(--theia-focusBorder);
+    outline-offset: 1px;
+}
+
 /* ------------------------------------------------------------------------------------------------
  * The agent's activity timeline in the chat: one plain line per step
  * ---------------------------------------------------------------------------------------------- */
@@ -470,6 +500,28 @@ div.locker-step,
 
 .locker-step-muted {
     opacity: 0.75;
+}
+
+/* How a step went, after its line: "build passed", "2 errors". */
+.locker-step-outcome {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: var(--theia-ui-font-size0);
+    white-space: nowrap;
+}
+
+.locker-step-outcome .codicon {
+    font-size: 12px;
+}
+
+.locker-step-outcome-ok {
+    color: var(--theia-gitDecoration-addedResourceForeground, #2ea043);
+}
+
+.locker-step-outcome-problem {
+    color: var(--theia-editorWarning-foreground, #d29922);
 }
 
 .locker-step-warning,

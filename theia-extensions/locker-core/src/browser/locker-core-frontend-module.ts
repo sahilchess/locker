@@ -36,6 +36,7 @@ import { LockerToolCallRenderer } from './agent/locker-tool-renderer.js';
 import { LockerChangesContribution } from './changes/locker-changes-contribution.js';
 import { LockerChangesWidget } from './changes/locker-changes-widget.js';
 import { LockerChanges } from './changes/locker-changes.js';
+import { LockerChatStarters } from './chat/locker-chat-starters.js';
 import { LockerChatWelcomeMessageProvider } from './chat/locker-chat-welcome.js';
 import { LockerChatCostService } from './cost/locker-chat-cost.js';
 import { LockerCostStatusContribution } from './cost/locker-cost-status.js';
@@ -141,6 +142,7 @@ export default new ContainerModule((bind, _unbind, isBound, rebind) => {
 
     // --- layout ------------------------------------------------------------------------------------
     bindContributionProvider(bind, LockerStartSection);
+    bindContributionProvider(bind, LockerChatStarters);
     bind(LockerPerspectiveContribution).toSelf().inSingletonScope();
     bind(PerspectiveContribution).toService(LockerPerspectiveContribution);
     bind(LockerLayoutContribution).toSelf().inSingletonScope();
