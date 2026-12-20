@@ -4,8 +4,33 @@ An agent-first AI IDE. Open a folder, chat with an AI that reads and edits your 
 **biomes** (FRC, Godot, General) that give the AI the right tools for what you are building.
 You bring your own API key.
 
-> **Status: pre-release.** `v0.0.1-beta` is being built. Expect rough edges and missing pieces.
-> Linux only for now.
+![Locker in the Godot biome: the chat on the left with each step the agent took, the script it changed next to it](docs/images/locker-godot.png)
+
+> **Status: beta (`v0.0.1-beta`).** It works, and it has rough edges. Linux only for now.
+> Please report what breaks.
+
+## Install
+
+1. Download `Locker-0.0.1-beta-x86_64.AppImage` from the
+   [releases page](https://github.com/sahilchess/locker/releases).
+2. Make it runnable and start it:
+
+   ```sh
+   chmod +x Locker-0.0.1-beta-x86_64.AppImage
+   ./Locker-0.0.1-beta-x86_64.AppImage
+   ```
+
+3. Click **Add a key** on the start screen and paste an API key (see [Bring your own key](#bring-your-own-key)).
+
+Good to know:
+
+- AppImages need FUSE 2. If the app does not start, install it (`sudo apt install libfuse2`, or `libfuse2t64`
+  on Ubuntu 24.04 and newer). Without FUSE you can unpack the file once with `--appimage-extract` and start
+  `squashfs-root/AppRun`.
+- Keys are kept in your system keychain (GNOME Keyring, KWallet), so one of those has to be running. It is on
+  the usual desktops.
+- The first start copies the bundled editor extensions to `~/.locker` (about 470 MB), so it takes a little longer.
+- There is no auto-update. To update, download the new file.
 
 ## What works today
 
@@ -29,10 +54,12 @@ You bring your own API key.
 - **Themes.** Four built in (Midnight Lab, Paper, Pit Lane, Pixel Grove) that colour the whole app, the chat
   and your code. Make your own on the Themes page with a live preview, and share it as a small file
   (export and import). Each biome can bring its theme along.
+- **Errors in plain words.** A rejected key, an empty balance, a rate limit or a model that cannot use tools
+  is explained in the chat with what to do next. The provider's own message is one click away.
 - **Everything a regular IDE has**: editor, terminal, search, git and extensions from [Open VSX](https://open-vsx.org),
   because Locker is built on [Eclipse Theia](https://theia-ide.org).
 
-Still to come before the beta: a packaged AppImage.
+Known gaps in this beta are listed at the end of [docs/notes.md](docs/notes.md).
 
 ## Bring your own key
 
@@ -46,6 +73,10 @@ Where to get a key: [Anthropic](https://platform.claude.com/settings/keys),
 [OpenRouter](https://openrouter.ai/settings/keys) (one key for many models, including some free ones),
 [OpenAI](https://platform.openai.com/api-keys), [Google Gemini](https://aistudio.google.com/apikey).
 Local models through Ollama can be set up under **AI settings**.
+
+Locker's own agent works with API keys only; it cannot sign in with a Claude, ChatGPT or Copilot subscription.
+If you have Claude Code installed, **Providers & keys** has a button that opens it in a terminal next to your
+files, where it uses its own sign-in.
 
 ## Build from source
 
@@ -65,6 +96,11 @@ yarn electron start
 ```
 
 Without sudo, `scripts/dev-env.sh` explains how to point the compiler at locally unpacked headers.
+
+To make the AppImage yourself: `yarn build` and then `yarn electron package`. The file lands in
+`applications/electron/dist/`.
+
+Tests: `yarn --cwd theia-extensions/locker-core test`, and the same for `locker-biomes` and `locker-themes`.
 
 ## Repository layout
 

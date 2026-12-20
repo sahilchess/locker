@@ -146,7 +146,7 @@ A review of the Day 2 code (by reading it, not running it) found real holes. Fix
   package, `Subsystem.run`…) before writing anything, asked before each of two edits and before the build, and
   `frc_gradle_build` came back `BUILD SUCCESSFUL`. The new file imports only `org.wpilib.*`; building it again
   by hand passes. About $0.01.
-- Not Locker's doing but visible: the Java extension asks about Red Hat telemetry in a toast (to fix on day 5).
+- Not Locker's doing but visible: the Java extension asks about Red Hat telemetry in a toast (fixed on day 5).
 - Unit tests: `yarn --cwd theia-extensions/locker-biomes test` (248 tests: manifests and detection, the backend
   service, the FRC tools against the fixture, the Godot tools against the fixture and the installed Godot; one
   slow real Gradle build is opt-in).
@@ -187,12 +187,52 @@ A review of the Day 2 code (by reading it, not running it) found real holes. Fix
   counter that resets on the floor), and `godot_run_game` came back with no errors. Godot's own
   `--check-only` accepts the script. Under $0.01.
 - Seen in that check: the model sent a malformed list of edits four times before getting it right, and each
-  time an approval card appeared for an edit that could not work. Listed under post-beta.
+  time an approval card appeared for an edit that could not work. Fixed on day 5.
 - Limits: the `godot-tools` icon shows in the left bar in every project; its "restart extension host" button
   and jumping from the Godot editor to a line are VS Code features that do nothing here; it only wakes up when
   `project.godot` is in the top folder.
 - The fixture is a small game made for this repository out of plain shapes, with no outside art.
 - Unit tests: `locker-themes` 94, `locker-biomes` 249 (one opt-in), `locker-core` 175.
+
+## Day 5 (polish and the AppImage): what was built and what was checked
+- **Errors in plain words.** A failed reply shows a card in the chat: a short title, one or two sentences with
+  what to do, an "Open Providers & keys" button when the fix is there, and the provider's own message under
+  "Details" with anything that looks like a key hidden. Eleven kinds are told apart (rejected key, no credit,
+  rate limit, provider busy, no tool support, unknown model, chat too long, reply cut off, declined, network,
+  stopped); anything else is shown with the provider's own words, shortened. The wording of each provider's errors comes from their documentation, their SDKs and a few test
+  calls with made-up keys. Theia's pop-up with the raw error is no longer shown while the chat is on screen.
+  Checked in the app against the stand-in server: 401, 402, 404 (no tool support) and 429.
+- **Open Claude Code.** Locker's own agent takes API keys only. When the `claude` program is installed,
+  Providers & keys shows a card with a button that opens a terminal in the project and starts it there, where it
+  uses its own sign-in. Also in the command palette. The terminal is an ordinary one: it has the same
+  environment as any other terminal in Locker.
+- **Red Hat's telemetry question** no longer appears: Locker answers "no" once in the user's settings. A user
+  who turns it on later is left alone. Checked: Java support starts ("Java: Ready") and nothing is asked.
+- **An edit call that cannot be read** (small models sometimes send a broken list of edits) goes back to the
+  model with the reason straight away. Before, the user was asked to approve an edit that could not work.
+  Every edit that can be read still asks.
+- **Godot project summary** now says which folder name file paths start with; the model used to try the
+  game's name first.
+- **Packaging.** `yarn build && yarn electron package` makes `applications/electron/dist/Locker-0.0.1-beta-x86_64.AppImage`
+  (about 390 MB). The build is minified with no source maps, the archive holds no `node_modules`, the biomes and the
+  98 bundled extensions sit next to it, and no update address is written into the app.
+- **Checked from the AppImage** (headless, throwaway profiles, never the real `~/.locker`):
+  - New profile: the start screen is up about 6 seconds after the first start (which copies the extensions),
+    a key saved on the Providers page lands in the keychain and not in the settings or the log, survives a
+    restart, and a first message gets its streamed answer.
+  - Day 2: "create hello.py and run it" (Claude Haiku 5.5): asked before the write and before the command,
+    showed the diff, reported the output. Stand-in model: write, Changes tab, Undo.
+  - Day 3: "add an arm subsystem with a PID controller" on a fresh copy of the robot fixture: build passed in
+    the app and again by hand; only `org.wpilib.*` imports. About $0.01.
+  - Day 4: "make the player double-jump" on a fresh copy of the Godot fixture, twice: the game ran with no
+    errors and Godot's own check accepts the script. The four themes apply; a custom theme was saved, exported,
+    deleted and imported back identical, coloured the code, and was still selected after a restart.
+  - Closing the window the normal way leaves no process behind and the biome of the folder is remembered.
+- Unit tests at the tag: `locker-core` 193, `locker-biomes` 249 (one opt-in), `locker-themes` 94.
+- Not checked: a real OpenRouter, OpenAI or Google key (no keys here; the stand-in server and the unit tests
+  cover the code paths), the budget pause in a chat that is not on screen, native menus and file dialogs
+  (the checks ran without a screen), any system other than this one (Zorin OS 18), and starting the AppImage
+  by double-click from a file manager.
 
 ## Packages removed from the template's app, and why
 - `@theia/ai-chatgpt`, `@theia/ai-copilot`, `@theia/ai-claude-code`, `@theia/ai-codex`: subscription sign-ins.
@@ -242,9 +282,16 @@ A review of the Day 2 code (by reading it, not running it) found real holes. Fix
   configuration instead of Locker's Providers page.
 - The notice about using a key from the environment can come back after "Stop using it".
 - The Outline view sits in the right panel next to Files and Changes.
-- When the model sends an edit that cannot work (text not found, broken list of edits), answer it with the
-  error straight away instead of showing an approval card first.
+- When the model sends an edit whose text is not in the file, answer it with the error straight away instead
+  of showing an approval card first (done for edits whose arguments cannot be read at all).
 - Hide the Godot extension's icon outside Godot projects.
+- Set a desktop name so that desktops tie the running window to the launcher entry (electron-builder warns
+  about it), and offer a `.desktop` file or an installer.
+- The Claude Code terminal passes on `ANTHROPIC_API_KEY` when it is set in the environment Locker was started
+  from, like every terminal; Claude Code then asks which to use.
+- Small models sometimes get "checking for problems" or a first file read wrong and try again; the steps show
+  as warnings in the chat.
+- Windows and macOS builds.
 - Cost: count the chat-naming call, use OpenRouter's own `cost` field, and read cached-token details from
   OpenAI-compatible providers. Price table dates to look at again: 2027-01-12 (Gemini cache writes),
   2027-01-22 (Claude Opus 4.5 retires), 2027-05-07 (gemini-3.1-flash-lite).
