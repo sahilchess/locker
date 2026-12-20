@@ -52,6 +52,9 @@ test('finds a project one folder below the workspace root, and reports extra one
     assert.equal(info?.name, 'Locker Fixture Platformer');
     assert.deepEqual(info?.otherProjectDirs, [path.join(workspace, 'prototype')]);
     assert.match(formatProjectInfo(info!, workspace), /Project folder: game\/ \(inside the workspace\)/);
+    // The game has a name, but paths for the file tools start with the folder that is open.
+    const folder = `${path.basename(workspace)}/game`;
+    assert.ok(formatProjectInfo(info!, workspace).includes(`File paths: for the file tools, "res://" is "${folder}/", so res://project.godot is "${folder}/project.godot"`));
 });
 
 test('returns undefined when there is no project', async () => {

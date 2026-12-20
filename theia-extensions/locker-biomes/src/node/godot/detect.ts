@@ -246,6 +246,11 @@ export function formatProjectInfo(info: GodotProjectInfo, workspaceRoot: string,
     const relative = path.relative(workspaceRoot, info.projectDir);
     lines.push(`Godot project: ${info.name ?? '(unnamed)'}`);
     lines.push(`Project folder: ${relative === '' ? 'the workspace root' : `${relative}/ (inside the workspace)`}`);
+    // The file tools want paths that start with the name of the folder that is open. Without this line models
+    // tend to start them with the name of the game instead, which is not a folder.
+    const prefix = [path.basename(workspaceRoot), ...(relative === '' ? [] : relative.split(path.sep))].join('/');
+    const example = info.scripts[0] ?? 'res://project.godot';
+    lines.push(`File paths: for the file tools, "res://" is "${prefix}/", so ${example} is "${prefix}/${example.replace(/^res:\/\//, '')}"`);
     if (info.description) {
         lines.push(`Description: ${info.description}`);
     }
