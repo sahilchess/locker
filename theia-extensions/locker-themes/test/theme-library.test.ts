@@ -170,11 +170,11 @@ test('stored themes: anything that is not a list is one problem, and nothing thr
     }
 });
 
-test('fallback theme: dark themes fall back to Midnight Lab, light ones to Paper', () => {
-    assert.equal(fallbackThemeId(undefined), 'midnight-lab');
-    assert.equal(fallbackThemeId(BUILTIN_THEMES['midnight-lab']), 'midnight-lab');
-    assert.equal(fallbackThemeId(BUILTIN_THEMES['pit-lane']), 'midnight-lab');
-    assert.equal(fallbackThemeId(BUILTIN_THEMES['pixel-grove']), 'midnight-lab');
+test('fallback theme: dark themes fall back to Graphite, light ones to Paper', () => {
+    assert.equal(fallbackThemeId(undefined), 'graphite');
+    assert.equal(fallbackThemeId(BUILTIN_THEMES['midnight-lab']), 'graphite');
+    assert.equal(fallbackThemeId(BUILTIN_THEMES['pit-lane']), 'graphite');
+    assert.equal(fallbackThemeId(BUILTIN_THEMES['pixel-grove']), 'graphite');
     assert.equal(fallbackThemeId(BUILTIN_THEMES.paper), 'paper');
 });
 

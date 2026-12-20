@@ -2,14 +2,31 @@
 
 import { LockerTheme, LockerThemeFonts } from './theme-types.js';
 
-export const BUILTIN_THEME_IDS = ['midnight-lab', 'paper', 'pit-lane', 'pixel-grove'] as const;
+export const BUILTIN_THEME_IDS = ['graphite', 'midnight-lab', 'paper', 'pit-lane', 'pixel-grove'] as const;
 export type BuiltinThemeId = typeof BUILTIN_THEME_IDS[number];
 
-export const DEFAULT_THEME_ID: BuiltinThemeId = 'midnight-lab';
+export const DEFAULT_THEME_ID: BuiltinThemeId = 'graphite';
 
 const FONTS: LockerThemeFonts = { ui: 'Inter', code: 'JetBrains Mono', uiSize: 13, codeSize: 14, lineHeight: 1.5, ligatures: true };
 
-/** Near-black with a violet accent. The default, and the theme of the General biome. */
+/** The default: neutral greys, with the accent kept for focus, links and selection. */
+const GRAPHITE: LockerTheme = {
+    name: 'Graphite',
+    base: 'dark',
+    version: 1,
+    ui: {
+        accent: '#6ea0f7', background: '#191919', surface: '#141414', text: '#e8e8e8', muted: '#8f8f8f', border: '#2a2a2a',
+        success: '#4cb782', warning: '#d6a243', error: '#ef6461', selection: '#6ea0f740', radius: 6, density: 'cozy'
+    },
+    chat: { userBubble: '#242424', aiBubble: '#191919', thinking: '#1e1e1e' },
+    code: {
+        keyword: '#e7a26f', string: '#a8c98a', comment: '#858585', function: '#86b4f5',
+        type: '#d9c07c', number: '#7fcfc4', variable: '#e8e8e8'
+    },
+    fonts: { ...FONTS }
+};
+
+/** Near-black with a violet accent. */
 const MIDNIGHT_LAB: LockerTheme = {
     name: 'Midnight Lab',
     base: 'dark',
@@ -91,6 +108,7 @@ function deepFreeze<T extends object>(value: T): Readonly<T> {
  * before editing it. The same data ships as `themes/<id>.lockertheme.json` at the repo root.
  */
 export const BUILTIN_THEMES: Readonly<Record<BuiltinThemeId, LockerTheme>> = deepFreeze({
+    'graphite': GRAPHITE,
     'midnight-lab': MIDNIGHT_LAB,
     'paper': PAPER,
     'pit-lane': PIT_LANE,

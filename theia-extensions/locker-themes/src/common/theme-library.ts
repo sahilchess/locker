@@ -137,7 +137,7 @@ export function readStoredThemes(value: unknown): StoredThemes {
 
 /** The built-in theme to fall back to when `theme` goes away: the dark default for a dark theme, the light one otherwise. */
 export function fallbackThemeId(theme: LockerTheme | undefined): BuiltinThemeId {
-    return theme && !isDarkTheme(theme) ? 'paper' : 'midnight-lab';
+    return theme && !isDarkTheme(theme) ? 'paper' : 'graphite';
 }
 
 /**

@@ -48,6 +48,7 @@ test('toCssVariables has every variable the UI relies on', () => {
     const variables = toCssVariables(BUILTIN_THEMES['midnight-lab']);
     const expected = [
         '--locker-accent', '--locker-accent-hover', '--locker-accent-active', '--locker-accent-text', '--locker-accent-soft', '--locker-link',
+        '--locker-primary', '--locker-primary-text', '--locker-primary-hover',
         '--locker-bg', '--locker-surface', '--locker-surface-raised', '--locker-text', '--locker-muted', '--locker-border',
         '--locker-hover', '--locker-active', '--locker-success', '--locker-warning', '--locker-error', '--locker-info',
         '--locker-selection', '--locker-shadow', '--locker-chat-user', '--locker-chat-ai', '--locker-chat-thinking',
@@ -234,7 +235,9 @@ test('workbench colors cover the whole IDE', () => {
     assert.equal(colors['editor.background'], '#0a1424');
     assert.equal(colors['editor.foreground'], '#e4ecf7');
     assert.equal(colors['sideBar.background'], '#101d33');
-    assert.equal(colors['button.background'], '#2f8fff');
+    // Buttons are filled with the text color; the accent is for focus, links and selection.
+    assert.equal(colors['button.background'], '#e4ecf7');
+    assert.equal(colors['button.foreground'], '#0a1424');
     assert.equal(colors['focusBorder'], '#2f8fff');
     assert.equal(colors['editor.selectionBackground'], '#2f8fff44');
     assert.equal(colors['errorForeground'], '#ff5a5a');

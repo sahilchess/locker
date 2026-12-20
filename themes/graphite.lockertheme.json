@@ -1,0 +1,41 @@
+{
+  "name": "Graphite",
+  "base": "dark",
+  "version": 1,
+  "ui": {
+    "accent": "#6ea0f7",
+    "background": "#191919",
+    "surface": "#141414",
+    "text": "#e8e8e8",
+    "muted": "#8f8f8f",
+    "border": "#2a2a2a",
+    "success": "#4cb782",
+    "warning": "#d6a243",
+    "error": "#ef6461",
+    "selection": "#6ea0f740",
+    "radius": 6,
+    "density": "cozy"
+  },
+  "chat": {
+    "userBubble": "#242424",
+    "aiBubble": "#191919",
+    "thinking": "#1e1e1e"
+  },
+  "code": {
+    "keyword": "#e7a26f",
+    "string": "#a8c98a",
+    "comment": "#858585",
+    "function": "#86b4f5",
+    "type": "#d9c07c",
+    "number": "#7fcfc4",
+    "variable": "#e8e8e8"
+  },
+  "fonts": {
+    "ui": "Inter",
+    "code": "JetBrains Mono",
+    "uiSize": 13,
+    "codeSize": 14,
+    "lineHeight": 1.5,
+    "ligatures": true
+  }
+}

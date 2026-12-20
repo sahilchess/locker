@@ -4,7 +4,7 @@ import { blend, contrastRatio, ensureContrast, mix, withAlpha } from './color-ut
 import { BUILTIN_THEMES } from './theme-presets.js';
 import { CODE_COLOR_KEYS, LockerTheme, LockerThemeChat, LockerThemeCode, LockerThemeFonts, LockerThemeInput, LockerThemeUi } from './theme-types.js';
 
-export const DEFAULT_FONTS: Readonly<LockerThemeFonts> = BUILTIN_THEMES['midnight-lab'].fonts;
+export const DEFAULT_FONTS: Readonly<LockerThemeFonts> = BUILTIN_THEMES['graphite'].fonts;
 export const DEFAULT_RADIUS = 10;
 const AA = 4.5;
 
@@ -20,7 +20,7 @@ function tintedSurface(surface: string, tint: string, amount: number, text: stri
  * on the theme's own background. Expects already-validated values: use `parseTheme` for untrusted input.
  */
 export function resolveTheme(input: LockerThemeInput): LockerTheme {
-    const seed = BUILTIN_THEMES[input.base === 'light' ? 'paper' : 'midnight-lab'];
+    const seed = BUILTIN_THEMES[input.base === 'light' ? 'paper' : 'graphite'];
     const given: Partial<LockerThemeUi> = input.ui ?? {};
     const fonts: Partial<LockerThemeFonts> = input.fonts ?? {};
 

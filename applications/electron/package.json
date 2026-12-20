@@ -24,7 +24,7 @@
     "frontend": {
       "config": {
         "applicationName": "Locker",
-        "defaultTheme": "locker-midnight-lab",
+        "defaultTheme": "locker-graphite",
         "reloadOnReconnect": true,
         "preferences": {
           "toolbar.showToolbar": true,

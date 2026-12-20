@@ -27,6 +27,16 @@ export interface ThemePalette {
     darkInk: string;
     /** See-through accent wash for selected rows and drop targets. */
     accentSoft: string;
+    /**
+     * Fill of primary buttons: the text color, so a button reads as the most important thing on screen without
+     * painting it in the accent. The accent stays for focus, links, selection and progress.
+     */
+    primary: string;
+    /** Label color on top of `primary`. */
+    primaryText: string;
+    primaryHover: string;
+    /** The open tab: a shade away from `background`, toward the text. */
+    tabActive: string;
     /** The accent, nudged until it is readable as text on `background` and `surface`. */
     link: string;
     /** See-through overlays for hovered and pressed rows, usable on any layer. */
@@ -90,6 +100,10 @@ export function derivePalette(theme: LockerTheme): ThemePalette {
         accentText,
         darkInk,
         accentSoft: withAlpha(accent, 0.2),
+        primary: text,
+        primaryText: ensureContrast(background, text, 4.5),
+        primaryHover: mix(text, background, 0.14),
+        tabActive: mix(background, text, 0.06),
         link: ensureContrast(ensureContrast(accent, background, 4.5), surface, 4.5),
         hover: withAlpha(text, 0.07),
         active: withAlpha(text, 0.12),

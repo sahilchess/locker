@@ -18,7 +18,7 @@ import {
 import { confirmThemeAction, LockerThemeProblemsDialog } from './locker-theme-dialogs.js';
 
 export interface LockerThemeEntry {
-    /** `midnight-lab`, `paper`, `pit-lane` or `pixel-grove` for a built-in theme, `custom-<slug>` for one of the user's own. */
+    /** `graphite`, `midnight-lab`, `paper`, `pit-lane` or `pixel-grove` for a built-in theme, `custom-<slug>` for one of the user's own. */
     readonly id: string;
     readonly theme: LockerTheme;
     readonly builtin: boolean;

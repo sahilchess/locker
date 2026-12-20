@@ -30,12 +30,12 @@ function findThemesDir(): string {
     throw new Error('Cannot find the themes/ folder. Run the tests from the repo root or set LOCKER_THEMES_DIR.');
 }
 
-test('ids are stable and the default is Midnight Lab', () => {
-    assert.deepEqual([...BUILTIN_THEME_IDS], ['midnight-lab', 'paper', 'pit-lane', 'pixel-grove']);
+test('ids are stable and the default is Graphite', () => {
+    assert.deepEqual([...BUILTIN_THEME_IDS], ['graphite', 'midnight-lab', 'paper', 'pit-lane', 'pixel-grove']);
     assert.deepEqual(Object.keys(BUILTIN_THEMES), [...BUILTIN_THEME_IDS]);
-    assert.equal(DEFAULT_THEME_ID, 'midnight-lab');
-    assert.deepEqual(BUILTIN_THEME_IDS.map(id => BUILTIN_THEMES[id].name), ['Midnight Lab', 'Paper', 'Pit Lane', 'Pixel Grove']);
-    assert.deepEqual(BUILTIN_THEME_IDS.map(id => BUILTIN_THEMES[id].base), ['dark', 'light', 'dark', 'dark']);
+    assert.equal(DEFAULT_THEME_ID, 'graphite');
+    assert.deepEqual(BUILTIN_THEME_IDS.map(id => BUILTIN_THEMES[id].name), ['Graphite', 'Midnight Lab', 'Paper', 'Pit Lane', 'Pixel Grove']);
+    assert.deepEqual(BUILTIN_THEME_IDS.map(id => BUILTIN_THEMES[id].base), ['dark', 'dark', 'light', 'dark', 'dark']);
     for (const id of BUILTIN_THEME_IDS) {
         assert.equal(slugify(BUILTIN_THEMES[id].name), id);
         assert.equal(isBuiltinThemeId(id), true);
