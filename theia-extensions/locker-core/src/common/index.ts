@@ -11,5 +11,6 @@ export * from './locker.js';
 export * from './provider-protocol.js';
 export * from './openrouter-models.js';
 export * from './provider-errors.js';
+export * from './chat-errors.js';
 export * from './provider-env.js';
 export * from './tool-labels.js';

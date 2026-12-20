@@ -430,6 +430,82 @@
 }
 
 /* ------------------------------------------------------------------------------------------------
+ * A failed reply in the chat: what went wrong and what to do, in plain words
+ * ---------------------------------------------------------------------------------------------- */
+
+.locker-chat-error {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 8px 0;
+    padding: 8px 12px;
+    border: 1px solid var(--theia-widget-border, var(--theia-panel-border));
+    border-left: 3px solid var(--theia-errorForeground);
+    border-radius: 6px;
+    background: var(--theia-editorWidget-background);
+    color: var(--theia-foreground);
+    font-size: var(--theia-ui-font-size1);
+    line-height: 1.5;
+}
+
+.locker-chat-error-stopped {
+    border-left-color: var(--theia-descriptionForeground);
+}
+
+.locker-chat-error-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.locker-chat-error-icon {
+    flex: none;
+    color: var(--theia-errorForeground);
+}
+
+.locker-chat-error-stopped .locker-chat-error-icon {
+    color: var(--theia-descriptionForeground);
+}
+
+.locker-chat-error-detail {
+    overflow-wrap: anywhere;
+}
+
+.locker-chat-error-actions .theia-button {
+    margin: 0;
+}
+
+.locker-chat-error-original {
+    color: var(--theia-descriptionForeground);
+    font-size: var(--theia-ui-font-size0);
+}
+
+.locker-chat-error-original > summary {
+    cursor: pointer;
+    width: fit-content;
+}
+
+.locker-chat-error-original > summary:hover,
+.locker-chat-error-original > summary:focus-visible {
+    color: var(--theia-foreground);
+}
+
+.locker-chat-error-original > pre {
+    margin: 4px 0 0 0;
+    padding: 6px 8px;
+    max-height: 200px;
+    overflow: auto;
+    border-radius: 4px;
+    background: var(--theia-editor-background);
+    font-family: var(--theia-code-font-family);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    cursor: text;
+    user-select: text;
+}
+
+/* ------------------------------------------------------------------------------------------------
  * The agent's activity timeline in the chat: one plain line per step
  * ---------------------------------------------------------------------------------------------- */
 

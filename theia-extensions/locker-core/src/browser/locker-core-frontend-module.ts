@@ -19,6 +19,7 @@ import { ShellCommandPermissionService } from '@theia/ai-terminal/lib/browser/sh
 import { ShellExecutionServer, shellExecutionPath } from '@theia/ai-terminal/lib/common/shell-execution-server';
 import { GoogleFrontendApplicationContribution } from '@theia/ai-google/lib/browser/google-frontend-application-contribution';
 import { ChatWelcomeMessageProvider } from '@theia/ai-chat-ui/lib/browser/chat-tree-view';
+import { ChatViewWidget } from '@theia/ai-chat-ui/lib/browser/chat-view-widget';
 import { AISessionsWidget } from '@theia/ai-ide/lib/browser/ai-sessions-widget';
 import { ChatSessionsWelcomeMessageProvider } from '@theia/ai-ide/lib/browser/chat-sessions-welcome-message-provider';
 import { OpenAiFrontendApplicationContribution } from '@theia/ai-openai/lib/browser/openai-frontend-application-contribution';
@@ -39,7 +40,9 @@ import { LockerToolCallRenderer } from './agent/locker-tool-renderer.js';
 import { LockerChangesContribution } from './changes/locker-changes-contribution.js';
 import { LockerChangesWidget } from './changes/locker-changes-widget.js';
 import { LockerChanges } from './changes/locker-changes.js';
+import { LockerChatErrorRenderer } from './chat/locker-chat-error.js';
 import { LockerChatStarters } from './chat/locker-chat-starters.js';
+import { LockerChatViewWidget } from './chat/locker-chat-view.js';
 import { LockerChatWelcomeMessageProvider } from './chat/locker-chat-welcome.js';
 import { LockerChatCostService } from './cost/locker-chat-cost.js';
 import { LockerCostStatusContribution } from './cost/locker-cost-status.js';
@@ -153,6 +156,12 @@ export default new ContainerModule((bind, _unbind, isBound, rebind) => {
     if (isBound(ChatWelcomeMessageProvider)) {
         rebind(ChatWelcomeMessageProvider).to(LockerChatWelcomeMessageProvider).inSingletonScope();
         bind(ChatWelcomeMessageProvider).to(ChatSessionsWelcomeMessageProvider).inSingletonScope();
+    }
+    // A failed reply says what went wrong in plain words; the provider's raw error is kept under "Details".
+    bind(ChatResponsePartRenderer).to(LockerChatErrorRenderer).inSingletonScope();
+    // ...and so the pop-up with the same error in the provider's words is not needed.
+    if (isBound(ChatViewWidget)) {
+        rebind(ChatViewWidget).to(LockerChatViewWidget);
     }
 
     // --- layout ------------------------------------------------------------------------------------
