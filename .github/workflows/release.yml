@@ -63,6 +63,29 @@ jobs:
       - name: Package
         run: yarn electron package
 
+      # Install the Windows build silently and check that it starts and shows its window.
+      - name: Smoke test the installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem applications/electron/dist/*.exe | Select-Object -First 1
+          Start-Process $installer.FullName -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Locker.exe | Select-Object -First 1
+          if (-not $exe) { throw 'Locker.exe was not installed' }
+          Write-Host "Installed at $($exe.FullName)"
+          $app = Start-Process $exe.FullName -ArgumentList '--remote-debugging-port=9333' -PassThru
+          $pages = $null
+          foreach ($i in 1..90) {
+            Start-Sleep -Seconds 2
+            try { $pages = Invoke-RestMethod http://127.0.0.1:9333/json/list } catch { continue }
+            if ($pages | Where-Object { $_.type -eq 'page' -and $_.title -like '*Locker*' }) { break }
+          }
+          $pages | Format-Table type, title, url | Out-String | Write-Host
+          if (-not ($pages | Where-Object { $_.type -eq 'page' -and $_.title -like '*Locker*' })) { throw 'Locker did not open its window' }
+          Start-Sleep -Seconds 15
+          if ($app.HasExited) { throw "Locker quit by itself (exit code $($app.ExitCode))" }
+          Stop-Process -Id $app.Id -Force
+
       - uses: actions/upload-artifact@v4
         with:
           name: locker-${{ runner.os }}
