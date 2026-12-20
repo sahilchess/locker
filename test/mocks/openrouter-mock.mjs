@@ -81,6 +81,10 @@ function plan(body) {
     if (last.role === 'user' && /list files/i.test(asked) && listTool) {
         return { toolCall: { id: 'call_mock_1', name: listTool, args: '{}' } };
     }
+    const read = /^read file (\S+)$/im.exec(asked);
+    if (last.role === 'user' && read && tools.some(tool => tool?.function?.name === 'getFileContent')) {
+        return { toolCall: { id: `call_mock_${Date.now()}`, name: 'getFileContent', args: JSON.stringify({ file: read[1] }) } };
+    }
     const write = /^write file (\S+) with (.+)$/im.exec(asked);
     if (last.role === 'user' && write && tools.some(tool => tool?.function?.name === 'locker_writeFile')) {
         const args = JSON.stringify({ path: write[1], content: `${write[2]}\n` });
