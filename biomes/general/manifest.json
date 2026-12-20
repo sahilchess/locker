@@ -3,8 +3,8 @@
   "name": "General",
   "tagline": "A clean AI workspace for any kind of project",
   "icon": "codicon-globe",
-  "color": "#7c5cff",
-  "defaultTheme": "midnight-lab",
+  "color": "#9aa0a6",
+  "defaultTheme": "graphite",
   "detect": [],
   "extensions": [],
   "agent": {

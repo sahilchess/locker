@@ -33,7 +33,7 @@ const FALLBACK_GENERAL: BiomeInfo = {
         name: 'General',
         tagline: 'A clean AI workspace for any kind of project',
         icon: 'codicon-globe',
-        color: '#7c5cff',
+        color: '#9aa0a6',
         detect: [],
         extensions: [],
         agent: { prompt: 'agent.md', tools: [], starterPrompts: [] },

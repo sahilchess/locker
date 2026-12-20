@@ -13,6 +13,13 @@ import { LockerBiomes } from './locker-biomes.js';
 
 const COMMAND_PALETTE = 'workbench.action.showCommands';
 
+/** Show and hide the chats on the left, the terminal below and the files on the right, like the switches at the top right of other agent editors. */
+const PANEL_TOGGLES = [
+    { command: 'core.toggle.left.panel', icon: 'layout-sidebar-left', label: 'Show or hide the chats' },
+    { command: 'core.toggle.bottom.panel', icon: 'layout-panel', label: 'Show or hide the terminal' },
+    { command: 'core.toggle.right.panel', icon: 'layout-sidebar-right', label: 'Show or hide the files' }
+] as const;
+
 /** What entering a biome changes, for the tooltip of the offer. */
 function offerGain(manifest: BiomeManifest): string {
     const tools = manifest.agent.tools.length;
@@ -140,8 +147,14 @@ export class LockerBiomeBar extends ReactWidget {
             </span>
             <span className='locker-biome-bar-space' />
             <button type='button' className='locker-biome-icon-button' title='Command Palette' aria-label='Command Palette' onClick={this.showCommands}>
-                <span className={codicon('terminal')} />
+                <span className={codicon('search')} />
             </button>
+            <span className='locker-biome-panel-toggles'>
+                {PANEL_TOGGLES.map(toggle => <button key={toggle.command} type='button' className='locker-biome-icon-button' title={toggle.label} aria-label={toggle.label}
+                    onClick={() => this.services?.commands.executeCommand(toggle.command)}>
+                    <span className={codicon(toggle.icon)} />
+                </button>)}
+            </span>
         </div>;
     }
 }

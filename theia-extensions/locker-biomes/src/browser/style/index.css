@@ -34,14 +34,15 @@
     gap: var(--theia-ui-padding);
     height: 22px;
     padding: 0 calc(var(--theia-ui-padding) * 1.2) 0 var(--theia-ui-padding);
-    border: 1px solid color-mix(in srgb, var(--locker-biome-color) 55%, transparent);
-    border-radius: 11px;
-    background: color-mix(in srgb, var(--locker-biome-color) 16%, transparent);
-    font-weight: 600;
+    border: 1px solid var(--theia-panel-border);
+    border-radius: 6px;
+    background: transparent;
+    font-weight: 500;
 }
 
+/* Only the icon carries the biome's color; the chip itself stays neutral. */
 .locker-biome-switch:hover {
-    background: color-mix(in srgb, var(--locker-biome-color) 28%, transparent);
+    background: var(--theia-toolbar-hoverBackground);
 }
 
 .locker-biome-switch .locker-biome-icon {
@@ -132,6 +133,16 @@
 
 .locker-biome-bar-space {
     flex: 1 1 auto;
+}
+
+.locker-biome-panel-toggles {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: calc(var(--theia-ui-padding) * 0.5);
+    padding-left: calc(var(--theia-ui-padding) * 0.8);
+    border-left: 1px solid var(--theia-panel-border);
 }
 
 .locker-biome-icon-button {
