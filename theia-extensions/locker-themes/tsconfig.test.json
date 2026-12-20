@@ -1,0 +1,28 @@
+{
+    // Compiles src/common plus the tests for `node --test`. Standalone on purpose: no Theia, no project references.
+    // "lib" has no "dom" and "types" is only "node", so browser-only APIs in src/common fail to compile here.
+    // Usage (from the repo root):
+    //   node_modules/.bin/tsc -p theia-extensions/locker-themes/tsconfig.test.json
+    //   node --test "theia-extensions/locker-themes/lib/test-build/test/*.test.js"
+    // Add --outDir <dir> to build somewhere else; then run the tests from the repo root, or set LOCKER_THEMES_DIR
+    // to the repo's themes/ folder, so the preset files can be found.
+    "compilerOptions": {
+        "target": "ES2022",
+        "lib": ["ES2022"],
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "types": ["node"],
+        "esModuleInterop": true,
+        "isolatedModules": true,
+        "strict": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "noImplicitReturns": true,
+        "noFallthroughCasesInSwitch": true,
+        "skipLibCheck": true,
+        "sourceMap": true,
+        "rootDir": ".",
+        "outDir": "lib/test-build"
+    },
+    "include": ["src/common", "test"]
+}

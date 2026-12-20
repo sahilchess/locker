@@ -10,6 +10,9 @@
       "path": "theia-extensions/locker-core"
     },
     {
+      "path": "theia-extensions/locker-themes"
+    },
+    {
       "path": "theia-extensions/product"
     },
     {

@@ -1,0 +1,16 @@
+{
+    "extends": "../../configs/base.tsconfig",
+    "compilerOptions": {
+        "rootDir": "src",
+        "outDir": "lib",
+        "baseUrl": ".",
+        "target": "ES2022",
+        "lib": ["ES2023", "dom"]
+    },
+    "include": [
+        "src"
+    ],
+    "references": [
+        { "path": "../locker-core" }
+    ]
+}

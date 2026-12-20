@@ -1,0 +1,41 @@
+{
+  "name": "Paper",
+  "base": "light",
+  "version": 1,
+  "ui": {
+    "accent": "#1f4e9c",
+    "background": "#fbf7ee",
+    "surface": "#f3eddf",
+    "text": "#2b2a33",
+    "muted": "#6b6858",
+    "border": "#ddd5c0",
+    "success": "#1a7f37",
+    "warning": "#8a5a00",
+    "error": "#c62828",
+    "selection": "#1f4e9c33",
+    "radius": 8,
+    "density": "cozy"
+  },
+  "chat": {
+    "userBubble": "#e3e9f3",
+    "aiBubble": "#f3eddf",
+    "thinking": "#ede6d3"
+  },
+  "code": {
+    "keyword": "#7a3e9d",
+    "string": "#2f6f37",
+    "comment": "#6e6a5a",
+    "function": "#1f4e9c",
+    "type": "#8a5a00",
+    "number": "#b5471f",
+    "variable": "#2b2a33"
+  },
+  "fonts": {
+    "ui": "Inter",
+    "code": "JetBrains Mono",
+    "uiSize": 13,
+    "codeSize": 14,
+    "lineHeight": 1.5,
+    "ligatures": true
+  }
+}

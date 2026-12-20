@@ -24,6 +24,7 @@
     "frontend": {
       "config": {
         "applicationName": "Locker",
+        "defaultTheme": "locker-midnight-lab",
         "reloadOnReconnect": true,
         "preferences": {
           "toolbar.showToolbar": true,
@@ -133,6 +134,7 @@
     "fs-extra": "^9.1.0",
     "locker-core-ext": "0.0.1-beta",
     "locker-product-ext": "0.0.1-beta",
+    "locker-themes-ext": "0.0.1-beta",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

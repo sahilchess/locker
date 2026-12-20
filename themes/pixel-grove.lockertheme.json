@@ -1,0 +1,41 @@
+{
+  "name": "Pixel Grove",
+  "base": "dark",
+  "version": 1,
+  "ui": {
+    "accent": "#6cc24a",
+    "background": "#0f1a14",
+    "surface": "#16251c",
+    "text": "#efe6cf",
+    "muted": "#9aa58c",
+    "border": "#263b2d",
+    "success": "#58c878",
+    "warning": "#e0b040",
+    "error": "#ef6b5b",
+    "selection": "#6cc24a40",
+    "radius": 4,
+    "density": "cozy"
+  },
+  "chat": {
+    "userBubble": "#1f3a26",
+    "aiBubble": "#16251c",
+    "thinking": "#13211a"
+  },
+  "code": {
+    "keyword": "#f0a868",
+    "string": "#a8d672",
+    "comment": "#7d8f76",
+    "function": "#7fc8e8",
+    "type": "#e8cf7a",
+    "number": "#e88a8a",
+    "variable": "#efe6cf"
+  },
+  "fonts": {
+    "ui": "Inter",
+    "code": "JetBrains Mono",
+    "uiSize": 13,
+    "codeSize": 14,
+    "lineHeight": 1.5,
+    "ligatures": true
+  }
+}

@@ -1,0 +1,709 @@
+/* SPDX-License-Identifier: MIT */
+
+/* ===================================================================================================
+ * Part 1: what a Locker theme changes in the rest of the app.
+ *
+ * Colors do not need anything here: each Locker theme is a real workbench color theme, so the
+ * workbench's own --theia-* variables already carry them. This part covers what a color theme cannot
+ * express: fonts, corner roundness and the chat colors.
+ *
+ * Every rule is scoped under `locker-themed`, a class LockerThemeService puts on the root element
+ * only while a Locker theme is shown, together with the --locker-* variables. Pick another theme and
+ * the class, the variables and with them all of this are gone.
+ * ================================================================================================= */
+
+/* --- fonts ---------------------------------------------------------------------------------------- */
+
+:root.locker-themed {
+    /*
+     * The interface font size. The workbench derives its smaller and larger sizes from this variable
+     * with calc() on :root, so it must be replaced on :root itself. Tabs, tree rows, menus and the
+     * status bar have fixed heights, which is why the value is the theme's size kept between 11 and
+     * 16 px (--locker-font-size-chrome). Locker's own pages and the chat use the full size below.
+     */
+    --theia-ui-font-size1: var(--locker-font-size-chrome, 13px);
+    /* The code font outside editors: inline code, output and the like. Editors get theirs from the editor settings. */
+    --theia-code-font-family: var(--locker-font-code);
+}
+
+/*
+ * The workbench declares its interface font on <body> (one rule per operating system, more per
+ * language), so a value set on <html> would never get past it. This selector is more specific than
+ * those rules.
+ */
+:root.locker-themed body {
+    --theia-ui-font-family: var(--locker-font-ui);
+}
+
+/* --- values the rules below and Locker's other pages share ----------------------------------------- */
+
+:root.locker-themed {
+    /* Corners of things that hold text close to their edge never get rounder than this, or the text would be cut. */
+    --locker-radius-control: min(var(--locker-radius, 8px), 10px);
+    /* The "fine" and "problem" colors of Locker's other pages follow the theme too. */
+    --locker-ok: var(--locker-success);
+    --locker-problem: var(--locker-error);
+}
+
+/* --- corner roundness ------------------------------------------------------------------------------ */
+
+/* Buttons: at a large radius they turn into pills, which never cuts their centered label. */
+.locker-themed .theia-button {
+    border-radius: var(--locker-radius, 2px);
+}
+
+/* Text fields. Check boxes and radio buttons share the class and keep their own shape. */
+.locker-themed .theia-input:not([type="checkbox"]):not([type="radio"]) {
+    border-radius: var(--locker-radius-control);
+}
+
+/* Drop-downs: the native one, the workbench's own, and its list. */
+.locker-themed .theia-select,
+.locker-themed .theia-select-component,
+.locker-themed .theia-select-component-dropdown {
+    border-radius: var(--locker-radius-control);
+}
+
+/* Menus and context menus. */
+.locker-themed .lm-Menu {
+    border-radius: var(--locker-radius-control);
+}
+
+/* Dialogs. The block already clips its content. */
+.locker-themed .lm-Widget.dialogOverlay .dialogBlock {
+    border-radius: min(var(--locker-radius, 4px), 16px);
+}
+
+/* Cards (the welcome page and other card lists). */
+.locker-themed .theia-Card {
+    border-radius: var(--locker-radius, 12px);
+}
+
+/* Editor tabs: the top corners only, and only a little, so the label and the close button stay clear. */
+.locker-themed #theia-main-content-panel .lm-TabBar .lm-TabBar-tab {
+    border-top-left-radius: min(var(--locker-radius, 0px), 8px);
+    border-top-right-radius: min(var(--locker-radius, 0px), 8px);
+}
+
+/* --- chat ------------------------------------------------------------------------------------------ */
+
+/*
+ * A chat message is `.theia-ChatNode` holding a pinned header and, as a direct child, either
+ * `.theia-RequestNode` (what the user wrote) or `.theia-ResponseNode` (the answer). The header is left
+ * alone; the message body becomes the bubble.
+ */
+.locker-themed .theia-ChatNode > .theia-RequestNode,
+.locker-themed .theia-ChatNode > .theia-ResponseNode {
+    border-radius: var(--locker-radius, 8px);
+    padding: calc(4px * var(--locker-density-scale, 1)) calc(12px * var(--locker-density-scale, 1));
+    font-size: var(--locker-font-size-ui);
+    line-height: var(--locker-line-height);
+}
+
+.locker-themed .theia-ChatNode > .theia-RequestNode {
+    background-color: var(--locker-chat-user);
+}
+
+.locker-themed .theia-ChatNode > .theia-ResponseNode {
+    background-color: var(--locker-chat-ai);
+}
+
+/* The thinking note, collapsed or streaming. Its text sits on the thinking color, not on a box of its own. */
+.locker-themed .theia-ChatNode .theia-thinking {
+    background-color: var(--locker-chat-thinking);
+    border-radius: var(--locker-radius-small, 5px);
+    padding: calc(4px * var(--locker-density-scale, 1)) calc(10px * var(--locker-density-scale, 1));
+}
+
+.locker-themed .theia-ChatNode .theia-thinking details pre {
+    background-color: transparent;
+}
+
+/* The box you type your message in. */
+.locker-themed .theia-ChatInput-Editor-Box {
+    border-radius: var(--locker-radius-control);
+}
+
+/* Code in a message follows the theme's ligature choice. */
+.locker-themed .theia-ChatNode code,
+.locker-themed .theia-ChatNode pre {
+    font-variant-ligatures: var(--locker-font-ligatures, normal);
+}
+
+/* --- Locker's own pages ---------------------------------------------------------------------------- */
+
+.locker-themed .locker-page .locker-page-content {
+    font-size: var(--locker-font-size-ui);
+    line-height: var(--locker-line-height);
+    gap: calc(var(--theia-ui-padding) * 2.5 * var(--locker-density-scale, 1));
+}
+
+/* ===================================================================================================
+ * Part 2: the Themes page. Every class of this package starts with `locker-theme`.
+ * The --locker-* variables are only set while a Locker theme is shown, so each use names the
+ * workbench color to fall back on.
+ * ================================================================================================= */
+
+.locker-themes-page {
+    /* Keeps a focused field clear of the pinned row of buttons at the bottom of the editor. */
+    scroll-padding-bottom: 80px;
+}
+
+.locker-themes-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--theia-ui-padding);
+}
+
+.locker-themes-toolbar .theia-button,
+.locker-theme-editor-actions .theia-button {
+    margin: 0;
+}
+
+.locker-themes-section-title {
+    margin: 0 0 calc(var(--theia-ui-padding) * 1.5) 0;
+    font-size: 1.2em;
+    font-weight: 600;
+}
+
+.locker-themes-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    /* Four cards side by side on a page of full width, three in a narrow window. */
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: calc(var(--theia-ui-padding) * 2);
+}
+
+/* --- a theme card ---------------------------------------------------------------------------------- */
+
+.locker-theme-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--locker-border, var(--theia-widget-border, var(--theia-panel-border)));
+    border-radius: var(--locker-radius, 8px);
+    background: var(--locker-surface, var(--theia-sideBar-background));
+    overflow: hidden;
+}
+
+.locker-theme-card-selected {
+    border-color: var(--locker-accent, var(--theia-focusBorder));
+    box-shadow: 0 0 0 1px var(--locker-accent, var(--theia-focusBorder));
+}
+
+.locker-theme-card-main {
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.locker-theme-card-main:hover .locker-theme-card-label {
+    text-decoration: underline;
+}
+
+.locker-theme-card-main:focus-visible,
+.locker-theme-link:focus-visible,
+.locker-theme-color-picker:focus-visible,
+.locker-theme-slider:focus-visible,
+.locker-theme-check input:focus-visible {
+    outline: 2px solid var(--theia-focusBorder);
+    outline-offset: 1px;
+}
+
+/* The card clips its content, so the outline of the big button is drawn inside it. */
+.locker-theme-card-main:focus-visible {
+    outline-offset: -2px;
+}
+
+.locker-theme-card-main[disabled],
+.locker-theme-link[disabled] {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.locker-theme-swatches {
+    display: flex;
+    height: 44px;
+    border-bottom: 1px solid var(--locker-border, var(--theia-widget-border, var(--theia-panel-border)));
+}
+
+.locker-theme-swatch {
+    flex: 1 1 0;
+}
+
+.locker-theme-card-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--theia-ui-padding);
+    min-width: 0;
+    padding: calc(var(--theia-ui-padding) * 1.5) calc(var(--theia-ui-padding) * 2) calc(var(--theia-ui-padding) / 2);
+}
+
+.locker-theme-card-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.locker-theme-card-check {
+    flex: 0 0 auto;
+    color: var(--locker-accent, var(--theia-focusBorder));
+}
+
+.locker-theme-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 calc(var(--theia-ui-padding) * 1.5);
+    padding: 0 calc(var(--theia-ui-padding) * 2) var(--theia-ui-padding);
+}
+
+.locker-theme-card-badge {
+    padding: 0 var(--theia-ui-padding);
+    border-radius: 999px;
+    background: var(--theia-badge-background);
+    color: var(--theia-badge-foreground);
+    font-size: 0.85em;
+}
+
+/* A button that looks like a link: Edit, Duplicate, Export, Delete, Customize. */
+.locker-theme-link {
+    appearance: none;
+    margin: 0;
+    padding: 3px 0;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: var(--locker-link, var(--theia-textLink-foreground));
+    font: inherit;
+    font-size: 0.95em;
+    cursor: pointer;
+}
+
+.locker-theme-link:hover:not([disabled]) {
+    color: var(--theia-textLink-activeForeground);
+    text-decoration: underline;
+}
+
+/* --- the editor ------------------------------------------------------------------------------------ */
+
+/* The editor is a `.locker-card`; naming both classes keeps its wider spacing whichever style sheet loads last. */
+.locker-card.locker-theme-editor {
+    gap: calc(var(--theia-ui-padding) * 2.5);
+    scroll-margin-top: calc(var(--theia-ui-padding) * 2);
+}
+
+.locker-theme-editor-status {
+    color: var(--locker-muted, var(--theia-descriptionForeground));
+    font-size: 0.95em;
+}
+
+.locker-theme-editor-status-invalid {
+    color: var(--locker-error, var(--theia-errorForeground));
+}
+
+.locker-theme-group {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--theia-ui-padding) * 1.5);
+    min-width: 0;
+    margin: 0;
+    padding: calc(var(--theia-ui-padding) * 2) 0 0 0;
+    border: 0;
+    border-top: 1px solid var(--locker-border, var(--theia-widget-border, var(--theia-panel-border)));
+}
+
+.locker-theme-group-title {
+    float: left;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font-size: 1.05em;
+    font-weight: 600;
+}
+
+.locker-theme-group-hint {
+    clear: both;
+    margin: 0;
+    color: var(--locker-muted, var(--theia-descriptionForeground));
+    font-size: 0.95em;
+}
+
+.locker-theme-group-note {
+    display: flex;
+    gap: var(--theia-ui-padding);
+    align-items: flex-start;
+}
+
+.locker-theme-group-note .codicon {
+    margin-top: 2px;
+}
+
+.locker-theme-fields {
+    clear: both;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: calc(var(--theia-ui-padding) * 1.5) calc(var(--theia-ui-padding) * 2.5);
+    align-items: start;
+}
+
+.locker-theme-fields-wide {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.locker-theme-field {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--theia-ui-padding) / 2);
+    min-width: 0;
+}
+
+.locker-theme-field-label {
+    font-size: 0.95em;
+}
+
+.locker-theme-field-row {
+    display: flex;
+    align-items: center;
+    gap: var(--theia-ui-padding);
+    min-width: 0;
+}
+
+.locker-theme-text,
+.locker-theme-select {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.locker-theme-select {
+    min-height: 28px;
+}
+
+.locker-theme-hex {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    font-family: var(--theia-code-font-family, monospace);
+}
+
+.locker-theme-number {
+    flex: 0 0 auto;
+    width: 84px;
+}
+
+.locker-theme-unit {
+    color: var(--locker-muted, var(--theia-descriptionForeground));
+}
+
+.locker-theme-color-picker {
+    appearance: none;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--theia-input-border, var(--locker-border, var(--theia-widget-border, var(--theia-panel-border))));
+    border-radius: var(--locker-radius-small, 4px);
+    background: none;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.locker-theme-color-picker::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.locker-theme-color-picker::-webkit-color-swatch {
+    border: 0;
+}
+
+.locker-theme-slider {
+    flex: 1 1 100px;
+    min-width: 60px;
+    margin: 0;
+    accent-color: var(--locker-accent, var(--theia-focusBorder));
+}
+
+.locker-theme-check {
+    display: flex;
+    align-items: center;
+    gap: var(--theia-ui-padding);
+    min-height: 28px;
+    cursor: pointer;
+}
+
+.locker-theme-check input {
+    margin: 0;
+    accent-color: var(--locker-accent, var(--theia-focusBorder));
+}
+
+.locker-theme-invalid,
+.locker-theme-invalid:focus {
+    border-color: var(--locker-error, var(--theia-inputValidation-errorBorder, var(--theia-errorForeground)));
+    outline-color: var(--locker-error, var(--theia-inputValidation-errorBorder, var(--theia-errorForeground)));
+}
+
+.locker-theme-field-error {
+    color: var(--locker-error, var(--theia-errorForeground));
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+}
+
+.locker-theme-field-hint {
+    color: var(--locker-muted, var(--theia-descriptionForeground));
+    font-size: 0.9em;
+}
+
+/*
+ * Save, Discard changes, Export and Close stay in reach while the long form scrolls. The negative margins take
+ * the row out to the edges of the card: they undo the padding of `.locker-card`.
+ */
+.locker-theme-editor-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--theia-ui-padding);
+    margin: 0 calc(var(--theia-ui-padding) * -3) calc(var(--theia-ui-padding) * -2.5);
+    padding: calc(var(--theia-ui-padding) * 2) calc(var(--theia-ui-padding) * 3);
+    border-top: 1px solid var(--locker-border, var(--theia-widget-border, var(--theia-panel-border)));
+    border-radius: 0 0 var(--locker-radius, 8px) var(--locker-radius, 8px);
+    /* The color of the card it belongs to (`.locker-card`), so the form scrolls away underneath it. */
+    background: var(--theia-sideBar-background);
+}
+
+.locker-theme-editor-actions .locker-theme-editor-close {
+    margin-left: auto;
+}
+
+/* --- readability ----------------------------------------------------------------------------------- */
+
+.locker-theme-contrast {
+    display: flex;
+    flex-direction: column;
+    gap: var(--theia-ui-padding);
+    padding-top: calc(var(--theia-ui-padding) * 2);
+    border-top: 1px solid var(--locker-border, var(--theia-widget-border, var(--theia-panel-border)));
+}
+
+.locker-theme-contrast p {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--theia-ui-padding);
+    margin: 0;
+}
+
+.locker-theme-contrast .codicon {
+    margin-top: 2px;
+}
+
+.locker-theme-contrast-ok .codicon {
+    color: var(--locker-success, var(--theia-testing-iconPassed, var(--theia-foreground)));
+}
+
+.locker-theme-contrast-warning .codicon {
+    color: var(--locker-warning, var(--theia-editorWarning-foreground));
+}
+
+.locker-theme-contrast-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: calc(var(--theia-ui-padding) / 2) calc(var(--theia-ui-padding) * 2);
+}
+
+.locker-theme-contrast-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--theia-ui-padding);
+    min-width: 0;
+}
+
+.locker-theme-contrast-sample {
+    flex: 0 0 auto;
+    min-width: 30px;
+    padding: 1px 4px;
+    border: 1px solid var(--locker-border, var(--theia-widget-border, var(--theia-panel-border)));
+    border-radius: var(--locker-radius-small, 4px);
+    text-align: center;
+    font-weight: 600;
+}
+
+/* --- the sample ------------------------------------------------------------------------------------ */
+
+/*
+ * The sample sets all --locker-* variables on itself (see ThemeSample), so nothing in here needs a
+ * fallback and it shows the theme in the editor even when the rest of the window shows another one.
+ */
+.locker-theme-sample {
+    display: flex;
+    flex-direction: column;
+    gap: calc(10px * var(--locker-density-scale));
+    padding: calc(14px * var(--locker-density-scale));
+    border: 1px solid var(--locker-border);
+    border-radius: var(--locker-radius);
+    background: var(--locker-bg);
+    color: var(--locker-text);
+    font-family: var(--locker-font-ui);
+    font-size: var(--locker-font-size-ui);
+    line-height: var(--locker-line-height);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    user-select: none;
+}
+
+.locker-theme-sample-chat {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8px * var(--locker-density-scale));
+}
+
+.locker-theme-sample-bubble {
+    max-width: 88%;
+    padding: calc(8px * var(--locker-density-scale)) calc(12px * var(--locker-density-scale));
+    border-radius: var(--locker-radius);
+}
+
+.locker-theme-sample-user {
+    align-self: flex-end;
+    background: var(--locker-chat-user);
+}
+
+.locker-theme-sample-ai {
+    align-self: flex-start;
+    background: var(--locker-chat-ai);
+}
+
+.locker-theme-sample-thinking {
+    align-self: flex-start;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    max-width: 88%;
+    padding: calc(4px * var(--locker-density-scale)) calc(10px * var(--locker-density-scale));
+    border-radius: var(--locker-radius-small);
+    background: var(--locker-chat-thinking);
+    color: var(--locker-muted);
+}
+
+.locker-theme-sample-thinking .codicon {
+    margin-top: 0.2em;
+    color: var(--locker-accent);
+}
+
+.locker-theme-sample-link {
+    color: var(--locker-link);
+    text-decoration: underline;
+}
+
+.locker-theme-sample-code {
+    margin: 0;
+    padding: calc(10px * var(--locker-density-scale)) calc(12px * var(--locker-density-scale));
+    border: 1px solid var(--locker-border);
+    border-radius: var(--locker-radius-small);
+    background: var(--locker-bg);
+    color: var(--locker-code-variable);
+    font-family: var(--locker-font-code);
+    font-size: var(--locker-font-size-code);
+    font-variant-ligatures: var(--locker-font-ligatures);
+    line-height: var(--locker-line-height);
+    white-space: pre;
+    overflow-x: auto;
+    overflow-wrap: normal;
+}
+
+.locker-theme-sample-keyword {
+    color: var(--locker-code-keyword);
+}
+
+.locker-theme-sample-string {
+    color: var(--locker-code-string);
+}
+
+.locker-theme-sample-comment {
+    color: var(--locker-code-comment);
+    font-style: italic;
+}
+
+.locker-theme-sample-function {
+    color: var(--locker-code-function);
+}
+
+.locker-theme-sample-type {
+    color: var(--locker-code-type);
+}
+
+.locker-theme-sample-number {
+    color: var(--locker-code-number);
+}
+
+.locker-theme-sample-variable {
+    color: var(--locker-code-variable);
+}
+
+.locker-theme-sample-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(8px * var(--locker-density-scale)) calc(14px * var(--locker-density-scale));
+}
+
+.locker-theme-sample-button {
+    padding: calc(5px * var(--locker-density-scale)) calc(14px * var(--locker-density-scale));
+    border-radius: var(--locker-radius);
+    background: var(--locker-accent);
+    color: var(--locker-accent-text);
+}
+
+.locker-theme-sample-muted {
+    color: var(--locker-muted);
+}
+
+.locker-theme-sample-success {
+    color: var(--locker-success);
+}
+
+.locker-theme-sample-warning {
+    color: var(--locker-warning);
+}
+
+.locker-theme-sample-error {
+    color: var(--locker-error);
+}
+
+.locker-theme-sample-selection {
+    background: var(--locker-selection);
+}
+
+/* --- the "this file cannot be used" dialog --------------------------------------------------------- */
+
+.locker-theme-problems-intro {
+    margin: 0 0 var(--theia-ui-padding) 0;
+}
+
+.locker-theme-problems {
+    max-height: 50vh;
+    margin: 0;
+    padding: 0 0 0 calc(var(--theia-ui-padding) * 3);
+    overflow-y: auto;
+    line-height: 1.5;
+    user-select: text;
+    -webkit-user-select: text;
+}

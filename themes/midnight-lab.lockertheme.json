@@ -1,0 +1,41 @@
+{
+  "name": "Midnight Lab",
+  "base": "dark",
+  "version": 1,
+  "ui": {
+    "accent": "#7856ff",
+    "background": "#0e0f14",
+    "surface": "#161823",
+    "text": "#e6e6f0",
+    "muted": "#8a8fa3",
+    "border": "#262a3a",
+    "success": "#3fb950",
+    "warning": "#d29922",
+    "error": "#f85149",
+    "selection": "#7856ff55",
+    "radius": 10,
+    "density": "cozy"
+  },
+  "chat": {
+    "userBubble": "#1f2240",
+    "aiBubble": "#161823",
+    "thinking": "#1a1d2e"
+  },
+  "code": {
+    "keyword": "#c792ea",
+    "string": "#c3e88d",
+    "comment": "#7d84a8",
+    "function": "#82aaff",
+    "type": "#ffcb6b",
+    "number": "#f78c6c",
+    "variable": "#e6e6f0"
+  },
+  "fonts": {
+    "ui": "Inter",
+    "code": "JetBrains Mono",
+    "uiSize": 13,
+    "codeSize": 14,
+    "lineHeight": 1.5,
+    "ligatures": true
+  }
+}

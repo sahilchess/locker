@@ -1,0 +1,41 @@
+{
+  "name": "Pit Lane",
+  "base": "dark",
+  "version": 1,
+  "ui": {
+    "accent": "#2f8fff",
+    "background": "#0a1424",
+    "surface": "#101d33",
+    "text": "#e4ecf7",
+    "muted": "#8296b3",
+    "border": "#1e3050",
+    "success": "#3ecf7a",
+    "warning": "#ff8a1f",
+    "error": "#ff5a5a",
+    "selection": "#2f8fff44",
+    "radius": 6,
+    "density": "cozy"
+  },
+  "chat": {
+    "userBubble": "#12305c",
+    "aiBubble": "#101d33",
+    "thinking": "#0e1a2e"
+  },
+  "code": {
+    "keyword": "#ff9248",
+    "string": "#8fd694",
+    "comment": "#6f86a8",
+    "function": "#4da3ff",
+    "type": "#6fd3f7",
+    "number": "#ffc24d",
+    "variable": "#e4ecf7"
+  },
+  "fonts": {
+    "ui": "Inter",
+    "code": "JetBrains Mono",
+    "uiSize": 13,
+    "codeSize": 14,
+    "lineHeight": 1.5,
+    "ligatures": true
+  }
+}

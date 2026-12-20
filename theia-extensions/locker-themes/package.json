@@ -1,0 +1,44 @@
+{
+  "private": true,
+  "name": "locker-themes-ext",
+  "version": "0.0.1-beta",
+  "description": "Locker themes: presets, the theme engine and the custom theme editor",
+  "type": "module",
+  "dependencies": {
+    "@theia/core": "1.78.0",
+    "@theia/filesystem": "1.78.0",
+    "@theia/monaco": "1.78.0",
+    "locker-core-ext": "0.0.1-beta"
+  },
+  "devDependencies": {
+    "rimraf": "^2.7.1",
+    "typescript": "~5.9.3"
+  },
+  "theiaExtensions": [
+    {
+      "frontend": "lib/browser/locker-themes-frontend-module"
+    }
+  ],
+  "keywords": ["theia-extension"],
+  "license": "MIT",
+  "files": ["lib", "src"],
+  "scripts": {
+    "clean": "rimraf lib *.tsbuildinfo",
+    "build": "tsc -b",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "test": "tsc -p tsconfig.test.json && node --test \"lib/test-build/test/*.test.js\""
+  },
+  "peerDependencies": {
+    "react": "^19.2.8"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./lib/common": "./lib/common/index.js",
+    "./lib/browser": "./lib/browser/index.js",
+    "./lib/*.json": "./lib/*.json",
+    "./lib/*.js": "./lib/*.js",
+    "./lib/*": "./lib/*.js",
+    "./*": "./*"
+  }
+}
