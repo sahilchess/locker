@@ -23,7 +23,7 @@ import { ChatViewWidget } from '@theia/ai-chat-ui/lib/browser/chat-view-widget';
 import { AISessionsWidget } from '@theia/ai-ide/lib/browser/ai-sessions-widget';
 import { ChatSessionsWelcomeMessageProvider } from '@theia/ai-ide/lib/browser/chat-sessions-welcome-message-provider';
 import { OpenAiFrontendApplicationContribution } from '@theia/ai-openai/lib/browser/openai-frontend-application-contribution';
-import { bindContributionProvider, PreferenceContribution, PreferenceService } from '@theia/core';
+import { bindContributionProvider, CommandContribution, PreferenceContribution, PreferenceService } from '@theia/core';
 import {
     bindViewContribution, FrontendApplicationContribution, RemoteConnectionProvider, ServiceConnectionProvider, WidgetFactory
 } from '@theia/core/lib/browser';
@@ -52,6 +52,7 @@ import {
 import { LockerSidebarLink } from './layout/locker-sidebar-link.js';
 import { LockerStartSection } from './layout/locker-start-section.js';
 import { LockerSidebarWidget } from './layout/locker-sidebar-widget.js';
+import { LockerClaudeCodeContribution } from './providers/locker-claude-code-contribution.js';
 import { LockerAnthropicContribution, LockerGoogleContribution, LockerOpenAiContribution } from './providers/locker-discovery-contributions.js';
 import { LockerProviderPreferenceSchema, LockerProvidersContribution, LockerProvidersSidebarLink } from './providers/locker-providers-contribution.js';
 import { LockerProvidersWidget } from './providers/locker-providers-widget.js';
@@ -85,6 +86,10 @@ export default new ContainerModule((bind, _unbind, isBound, rebind) => {
     })).inSingletonScope();
     bindViewContribution(bind, LockerProvidersContribution);
     bind(FrontendApplicationContribution).toService(LockerProvidersContribution);
+
+    // Anthropic's own command-line tool, opened in a terminal. Locker's agent itself only takes API keys.
+    bind(LockerClaudeCodeContribution).toSelf().inSingletonScope();
+    bind(CommandContribution).toService(LockerClaudeCodeContribution);
 
     // --- sidebar -----------------------------------------------------------------------------------
     bindContributionProvider(bind, LockerSidebarLink);

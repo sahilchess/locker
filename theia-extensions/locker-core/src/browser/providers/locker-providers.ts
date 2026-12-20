@@ -348,6 +348,18 @@ export class LockerProviders {
         }
     }
 
+    // --- Claude Code ---------------------------------------------------------------------------------
+
+    /** Whether Anthropic's own `claude` command-line tool is installed, as far as Locker's backend can see. Never throws. */
+    async isClaudeCodeInstalled(): Promise<boolean> {
+        try {
+            return !!await this.service.findClaudeCode();
+        } catch (error) {
+            this.logger.warn(`Could not look for Claude Code: ${messageOf(error)}`);
+            return false;
+        }
+    }
+
     // --- keys ----------------------------------------------------------------------------------------
 
     protected async refreshKeys(): Promise<void> {

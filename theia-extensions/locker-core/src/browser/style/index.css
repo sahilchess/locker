@@ -223,6 +223,12 @@
     white-space: nowrap;
 }
 
+/* The aside about Claude Code: its one button keeps its own width instead of filling the card. */
+.locker-claude-code .theia-button {
+    align-self: flex-start;
+    margin: 0;
+}
+
 /* --- OpenRouter model chooser --------------------------------------------------------------------- */
 
 .locker-models {

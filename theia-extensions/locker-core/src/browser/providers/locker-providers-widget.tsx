@@ -16,6 +16,7 @@ import * as React from '@theia/core/shared/react';
 import { LOCKER_NAME } from '../../common/locker.js';
 import { describeOpenRouterPrice, isAgentCandidate, OpenRouterModel, searchOpenRouterModels } from '../../common/openrouter-models.js';
 import { explainProviderError } from '../../common/provider-errors.js';
+import { LOCKER_OPEN_CLAUDE_CODE } from './locker-claude-code-contribution.js';
 import { LockerModelChoice, LockerOtherKeySource, LockerProviders, LockerProviderState, LockerSaveResult } from './locker-providers.js';
 
 export const LOCKER_PROVIDERS_WIDGET_ID = 'locker-providers';
@@ -65,6 +66,8 @@ export class LockerProvidersWidget extends ReactWidget {
     protected catalogError: string | undefined;
     protected catalogLoading = false;
     protected modelChoices: LockerModelChoice[] = [];
+    /** Whether the `claude` command-line tool was found. Nothing about it is shown until it was. */
+    protected claudeCodeInstalled = false;
 
     @postConstruct()
     protected init(): void {
@@ -77,11 +80,23 @@ export class LockerProvidersWidget extends ReactWidget {
         this.node.tabIndex = 0;
         this.toDispose.push(this.providers.onDidChange(() => this.refresh()));
         this.refresh();
+        this.lookForClaudeCode();
     }
 
     protected override onActivateRequest(msg: Message): void {
         super.onActivateRequest(msg);
         this.node.focus();
+        // Again each time the page is opened: the tool may have been installed since.
+        this.lookForClaudeCode();
+    }
+
+    protected lookForClaudeCode(): void {
+        this.providers.isClaudeCodeInstalled().then(installed => {
+            if (installed !== this.claudeCodeInstalled && !this.isDisposed) {
+                this.claudeCodeInstalled = installed;
+                this.update();
+            }
+        });
     }
 
     protected refresh(): void {
@@ -167,6 +182,16 @@ export class LockerProvidersWidget extends ReactWidget {
                     {this.defaultModelOptions().map(choice => <option key={choice.id} value={choice.id}>{choice.label}</option>)}
                 </select>
             </section>
+            {this.claudeCodeInstalled && <section className='locker-card locker-claude-code'>
+                <div className='locker-card-title'><h2>Have a Claude subscription?</h2></div>
+                <p className='locker-muted'>
+                    {LOCKER_NAME}'s own agent needs an API key. If you use Claude Code with your subscription, you can run it in a
+                    terminal here, next to your files.
+                </p>
+                <button className='theia-button secondary' onClick={() => this.commands.executeCommand(LOCKER_OPEN_CLAUDE_CODE.id)}>
+                    Open Claude Code
+                </button>
+            </section>}
             <footer className='locker-page-footer'>
                 <span>Running models on your own computer with Ollama, or want to tune agents and prompts?</span>
                 <button className='theia-button secondary' onClick={() => this.commands.executeCommand(AI_CONFIGURATION_COMMAND)}>

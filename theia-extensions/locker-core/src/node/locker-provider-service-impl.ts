@@ -15,11 +15,13 @@ import { ILogger } from '@theia/core';
 import { KeyStoreService } from '@theia/core/lib/common/key-store';
 import { InMemoryCredentialsProvider } from '@theia/core/lib/node/key-store-server';
 import { inject, injectable, named, optional } from '@theia/core/shared/inversify';
+import * as fs from 'node:fs/promises';
 import { LOCKER_NAME, LOCKER_REPO_URL } from '../common/locker.js';
 import { OpenRouterModel, parseOpenRouterModels } from '../common/openrouter-models.js';
+import { findProgramOnPath } from '../common/program-on-path.js';
 import { explainProviderError, redactSecret, validateKeyShape } from '../common/provider-errors.js';
 import {
-    getLockerProvider, LockerKeychainStatus, LockerKeyInfo, LockerKeyTestResult, LockerProviderId, LockerProviderService,
+    CLAUDE_CODE_COMMAND, getLockerProvider, LockerKeychainStatus, LockerKeyInfo, LockerKeyTestResult, LockerProviderId, LockerProviderService,
     LOCKER_PROVIDERS, OPENROUTER_MODEL_PREFIX
 } from '../common/provider-protocol.js';
 
@@ -214,6 +216,10 @@ export class LockerProviderServiceImpl implements LockerProviderService {
         return registered;
     }
 
+    async findClaudeCode(): Promise<string | undefined> {
+        return findProgramOnPath(CLAUDE_CODE_COMMAND, { env: process.env, platform: process.platform, isExecutableFile });
+    }
+
     /** OpenRouter speaks the OpenAI chat completions protocol, so Theia AI's OpenAI client does the talking. */
     protected describeOpenRouterModel(modelId: string, key: string): OpenAiModelDescription {
         return {
@@ -254,6 +260,20 @@ export class LockerProviderServiceImpl implements LockerProviderService {
             // Four characters identify a key to its owner without giving anything usable away.
             hint: key && key.length >= 16 ? key.slice(-4) : undefined
         };
+    }
+}
+
+/** Whether a file that this user may run is at the path. On Windows every file passes the "may run" part, so the file ending decides there. */
+async function isExecutableFile(path: string): Promise<boolean> {
+    try {
+        // A folder can be "executable" too, so it has to be a file.
+        if (!(await fs.stat(path)).isFile()) {
+            return false;
+        }
+        await fs.access(path, fs.constants.X_OK);
+        return true;
+    } catch {
+        return false;
     }
 }
 

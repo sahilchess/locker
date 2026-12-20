@@ -115,6 +115,12 @@ export const OPENROUTER_MODEL_PREFIX = 'openrouter/';
 /** User setting with the ids of the OpenRouter models to offer in the model picker. Not a secret. */
 export const OPENROUTER_MODELS_PREFERENCE = 'locker.providers.openrouter.models';
 
+/**
+ * What starts Claude Code, Anthropic's own command-line tool. Locker never signs in with a Claude subscription
+ * itself; it can only open a terminal for the tool that does.
+ */
+export const CLAUDE_CODE_COMMAND = 'claude';
+
 export const LOCKER_PROVIDER_SERVICE_PATH = '/services/locker/providers';
 
 export const LockerProviderService = Symbol('LockerProviderService');
@@ -156,4 +162,10 @@ export interface LockerProviderService {
      * earlier). Resolves to the language model ids that are now registered; empty when no key is stored.
      */
     setOpenRouterModels(modelIds: string[]): Promise<string[]>;
+
+    /**
+     * Where Claude Code is installed: the full path of the `claude` program on the `PATH` of Locker's backend,
+     * or `undefined` when it is not there. It only looks; the program is not started.
+     */
+    findClaudeCode(): Promise<string | undefined>;
 }
