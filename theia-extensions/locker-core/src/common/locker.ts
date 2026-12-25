@@ -13,7 +13,7 @@ export const LOCKER_NAME = 'Locker';
 export const LOCKER_TAGLINE = 'An agent-first AI IDE with biomes for what you build';
 
 /** Where the source lives. Issue and documentation links are derived from it. */
-export const LOCKER_REPO_URL = 'https://github.com/sahilchess/locker';
+export const LOCKER_REPO_URL = 'https://github.com/sahildasari/locker';
 export const LOCKER_ISSUES_URL = `${LOCKER_REPO_URL}/issues/new`;
 export const LOCKER_DOCS_URL = `${LOCKER_REPO_URL}#readme`;
 

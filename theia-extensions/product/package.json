@@ -26,12 +26,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sahilchess/locker.git"
+    "url": "https://github.com/sahildasari/locker.git"
   },
   "bugs": {
-    "url": "https://github.com/sahilchess/locker/issues"
+    "url": "https://github.com/sahildasari/locker/issues"
   },
-  "homepage": "https://github.com/sahilchess/locker",
+  "homepage": "https://github.com/sahildasari/locker",
   "files": [
     "lib",
     "src"

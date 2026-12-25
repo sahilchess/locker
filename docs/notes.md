@@ -280,7 +280,7 @@ A review of the Day 2 code (by reading it, not running it) found real holes. Fix
 - `THEIA_CONFIG_DIR` and `--user-data-dir` point at throwaway folders, so the real `~/.locker` is never used.
 
 ## Assumptions to confirm with the user
-- The repository URL `https://github.com/sahilchess/locker` appears in the package files, the About box, the
+- The repository URL `https://github.com/sahildasari/locker` appears in the package files, the About box, the
   help links and the `HTTP-Referer` header sent to OpenRouter. The repository does not exist yet.
 
 ## Post-beta (cut or postponed)

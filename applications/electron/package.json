@@ -7,13 +7,13 @@
   "main": "scripts/theia-electron-main.js",
   "license": "MIT",
   "author": "Locker contributors",
-  "homepage": "https://github.com/sahilchess/locker#readme",
+  "homepage": "https://github.com/sahildasari/locker#readme",
   "bugs": {
-    "url": "https://github.com/sahilchess/locker/issues"
+    "url": "https://github.com/sahildasari/locker/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sahilchess/locker.git"
+    "url": "git+https://github.com/sahildasari/locker.git"
   },
   "engines": {
     "yarn": ">=1.7.0 <2",
